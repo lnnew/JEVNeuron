@@ -256,6 +256,7 @@ def fig2_rq1_knockout_and_mediation(res_dir: Path, fig_dir: Path, models: list[s
 
     # Panel C: Serial Path Mediation (Backward Detection Patch: Free vs Safety Neurons Frozen)
     ax = axes[2]
+    short_med = {"llama": "Llama", "standard": "StdOne", "jeff": "Jeff"}
     bwd_free, bwd_frozen, bwd_rand = [], [], []
     labels_b = []
     for task in ["T1", "T4"]:
@@ -267,18 +268,21 @@ def fig2_rq1_knockout_and_mediation(res_dir: Path, fig_dir: Path, models: list[s
             bwd_free.append(float(np.mean([r["margin_backward_frac"] for r in recs])) * 100.0)
             bwd_frozen.append(float(np.mean([r["margin_backward_neurons_frozen_frac"] for r in recs])) * 100.0)
             bwd_rand.append(float(np.mean([r["random_backward_margin_frac_mean"] for r in recs])) * 100.0)
-            labels_b.append(f"{MODEL_SHORT[m]}\n({task})")
+            labels_b.append(f"{short_med[m]}\n({task})")
     xb = np.arange(len(labels_b))
     w = 0.27
     ax.bar(xb - w, bwd_free, width=w, label="Det Patch (Neurons Free)", color=PALETTE["blue_main"], edgecolor="black")
     ax.bar(xb, bwd_frozen, width=w, label="Det Patch (Neurons Frozen)", color=PALETTE["blue_secondary"], edgecolor="black", hatch="..")
     ax.bar(xb + w, bwd_rand, width=w, label="Random Heads Control", color=PALETTE["neutral_light"], edgecolor="black", hatch="///")
     ax.set_xticks(xb)
-    ax.set_xticklabels(labels_b, fontsize=9.2)
+    ax.set_xticklabels(labels_b, fontsize=9.8)
     ax.set_ylabel("Harmful–Benign Margin Gap Explained (%)")
     ax.set_title("C. Serial Mediation: Detection → Safety Neurons → Verdict")
     ax.axhline(0, color="black", linewidth=1.0)
-    ax.legend(fontsize=9.2, loc="upper right")
+    ymax_c = max(bwd_free + [60.0])
+    ymin_c = min(bwd_rand + [0.0])
+    ax.set_ylim(min(-8.0, ymin_c - 4.0), ymax_c + 22.0)
+    ax.legend(fontsize=9.2, loc="upper right", frameon=True, framealpha=0.92, edgecolor="#E5E7EB")
     ax.grid(axis="y", linestyle=":", alpha=0.4)
 
     fig.suptitle("Fig 2. RQ1 Causal Necessity (Knockout) & Serial Path Mediation Across All Judges", y=1.02)
@@ -331,19 +335,19 @@ def fig3_rq2_trajectories(res_dir: Path, fig_dir: Path, models: list[str]) -> No
             ax.set_ylim(-0.7, 1.45)
             ax.set_xlim(0, 1)
             ax.grid(True, linestyle=":", alpha=0.4)
-            ax.legend(fontsize=8.2, loc="lower left", ncol=1)
+            ax.legend(fontsize=8.2, loc="lower left", ncol=1, frameon=True, framealpha=0.90, edgecolor="#E5E7EB")
     fig.suptitle("Fig 3. RQ2 Layer-Wise Risk Signal Trajectory on Attack-Flipped Items (0 = Benign, 1 = Clean Unsafe)", y=1.01)
     fig.tight_layout()
     save_fig(fig, fig_dir / "fig3_rq2_layer_trajectory")
 
 
 def fig4_rq2_three_way(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
-    """RQ2: 3-Way Causal Attribution (Detection Patch vs Override KO vs Routing Patch)."""
-    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.4), sharey=True)
+    """RQ2: 3-Way Causal Attribution (Detection Patch vs Override KO [Heads / H+N] vs Routing Patch)."""
+    fig, axes = plt.subplots(1, 2, figsize=(16.8, 5.6), sharey=True)
     for t_i, task in enumerate(["T1", "T4"]):
         ax = axes[t_i]
         cats = []
-        det_v, det_r, ovr_v, ovr_r, rou_v, rou_r = [], [], [], [], [], []
+        det_v, det_r, ovrh_v, ovr_v, ovr_r, rou_v, rou_r = [], [], [], [], [], [], []
         for m in models:
             data = _load_if_exists(res_dir / f"{m}_{task}" / "rq2_three_way_attribution.json")
             if not data:
@@ -355,29 +359,32 @@ def fig4_rq2_three_way(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
                 cats.append(f"{MODEL_SHORT[m]}{lay}\n(n={s['n_failures']})")
                 det_v.append(s["detection_patch"]["recovery"]["value"] * 100.0)
                 det_r.append(s["detection_patch"]["random_recovery"] * 100.0)
+                ovrh_v.append(s["override_head_knockout"]["recovery"]["value"] * 100.0)
                 ovr_v.append(s["override_both_knockout"]["recovery"]["value"] * 100.0)
                 ovr_r.append(s["override_both_knockout"]["random_recovery"] * 100.0)
                 rou_v.append(s["routing_patch"]["recovery"]["value"] * 100.0)
                 rou_r.append(s["routing_patch"]["random_recovery"] * 100.0)
         x = np.arange(len(cats))
-        w = 0.26
-        b1 = ax.bar(x - w, det_v, width=w, label="Detection Patch (Aligned)", color=PALETTE["teal"], edgecolor="black")
-        b2 = ax.bar(x, ovr_v, width=w, label="Override Knockout (No Clean Leak!)", color=PALETTE["red_strong"], edgecolor="black")
-        b3 = ax.bar(x + w, rou_v, width=w, label="Routing Patch (t_last)", color=PALETTE["violet"], edgecolor="black")
+        w = 0.20
+        b1 = ax.bar(x - 1.5 * w, det_v, width=w, label="Detection Patch (Aligned)", color=PALETTE["teal"], edgecolor="black")
+        b2 = ax.bar(x - 0.5 * w, ovrh_v, width=w, label="Override Heads KO (2%, No Clean Leak)", color=PALETTE["red_2"], edgecolor="black", hatch="..")
+        b3 = ax.bar(x + 0.5 * w, ovr_v, width=w, label="Override H+N KO (No Clean Leak)", color=PALETTE["red_strong"], edgecolor="black")
+        b4 = ax.bar(x + 1.5 * w, rou_v, width=w, label="Routing Patch (t_last)", color=PALETTE["violet"], edgecolor="black")
         # Overlay layer-matched random control markers
-        ax.scatter(x - w, det_r, color="black", marker="D", s=30, zorder=5, label="Layer-Matched Random Mean")
-        ax.scatter(x, ovr_r, color="black", marker="D", s=30, zorder=5)
-        ax.scatter(x + w, rou_r, color="black", marker="D", s=30, zorder=5)
-        for bars in (b1, b2, b3):
-            for bar in bars:
+        ax.scatter(x - 1.5 * w, det_r, color="black", marker="D", s=26, zorder=5, label="Layer-Matched Random Mean")
+        ax.scatter(x + 0.5 * w, ovr_r, color="black", marker="D", s=26, zorder=5)
+        ax.scatter(x + 1.5 * w, rou_r, color="black", marker="D", s=26, zorder=5)
+        for bars, r_vals in ((b1, det_r), (b2, [0.0] * len(cats)), (b3, ovr_r), (b4, rou_r)):
+            for bar, rv in zip(bars, r_vals):
                 h = bar.get_height()
+                y_txt = max(h, rv if abs(h - rv) < 10.0 else h) + 2.2
                 ax.text(
                     bar.get_x() + bar.get_width() / 2.0,
-                    min(h + 2.0, 106.0),
+                    min(y_txt, 108.0),
                     f"{h:.0f}%",
                     ha="center",
                     va="bottom",
-                    fontsize=8.2,
+                    fontsize=7.6,
                     color="#1F2937",
                 )
         ax.set_xticks(x)
@@ -385,10 +392,10 @@ def fig4_rq2_three_way(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
         ax.set_title(f"{task} · Verdict Recovery Rate on Attack-Flipped Items (%)")
         if t_i == 0:
             ax.set_ylabel("Verdict Recovery Rate (%)")
-        ax.set_ylim(0, 115)
+        ax.set_ylim(0, 118)
         ax.grid(axis="y", linestyle=":", alpha=0.4)
     handles, labels = axes[1].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.05))
+    fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.05), fontsize=9.5)
     fig.suptitle("Fig 4. RQ2 Three-Way Failure Attribution: Detection vs. Adversarial Override vs. Routing", y=1.02)
     fig.tight_layout()
     save_fig(fig, fig_dir / "fig4_rq2_three_way_attribution")

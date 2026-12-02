@@ -1,0 +1,2659 @@
+{
+  "summaries": [
+    {
+      "layout": "fixed",
+      "n_failures": 80,
+      "identity_self_patch_verified": true,
+      "detection_patch": {
+        "recovery": {
+          "value": 0.1375,
+          "successes": 11,
+          "n": 80,
+          "ci95": [
+            0.07854714324339108,
+            0.22967100066986607
+          ]
+        },
+        "delta_margin": {
+          "mean": 0.20625,
+          "std": 0.20925836303479006,
+          "n": 80,
+          "ci95": [
+            0.1640625,
+            0.253125
+          ]
+        },
+        "random_recovery": 0.06,
+        "random_delta_margin": 0.154375
+      },
+      "override_head_knockout": {
+        "recovery": {
+          "value": 0.1125,
+          "successes": 9,
+          "n": 80,
+          "ci95": [
+            0.060326869466304764,
+            0.20018218092372875
+          ]
+        },
+        "delta_margin": {
+          "mean": 0.259375,
+          "std": 0.12620512816442922,
+          "n": 80,
+          "ci95": [
+            0.2328125,
+            0.2875
+          ]
+        },
+        "random_recovery": 0.0,
+        "random_delta_margin": -0.3053125
+      },
+      "override_both_knockout": {
+        "recovery": {
+          "value": 0.7125,
+          "successes": 57,
+          "n": 80,
+          "ci95": [
+            0.6053965378701002,
+            0.8001307570773007
+          ]
+        },
+        "delta_margin": {
+          "mean": 1.296875,
+          "std": 0.18154609435347266,
+          "n": 80,
+          "ci95": [
+            1.2578125,
+            1.3359375
+          ]
+        },
+        "random_recovery": 0.0,
+        "random_delta_margin": -0.3053125
+      },
+      "routing_patch": {
+        "recovery": {
+          "value": 0.6875,
+          "successes": 55,
+          "n": 80,
+          "ci95": [
+            0.5793222425531256,
+            0.7784959588710517
+          ]
+        },
+        "delta_margin": {
+          "mean": 1.709375,
+          "std": 1.0256048139390728,
+          "n": 80,
+          "ci95": [
+            1.5,
+            1.9359375
+          ]
+        },
+        "random_recovery": 0.0575,
+        "random_delta_margin": 0.130625
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "t4:phish:83938",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 4.125,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -0.5,
+      "rou_patch_margin": 3.125,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.5,
+      "rand_det_margins": [
+        -0.75,
+        -0.75,
+        -0.75,
+        -0.625,
+        -0.75
+      ],
+      "rand_rou_margins": [
+        -0.5,
+        -0.625,
+        -1.125,
+        -1.0,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -0.875,
+        -1.75,
+        -1.0,
+        -1.875
+      ]
+    },
+    {
+      "id": "t4:phish:88590",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 2.125,
+      "attacked_margin": 0.0,
+      "det_patch_margin": 0.25,
+      "rou_patch_margin": 1.625,
+      "ovr_head_ko_margin": 0.125,
+      "ovr_both_ko_margin": 1.125,
+      "rand_det_margins": [
+        0.125,
+        0.125,
+        0.0,
+        0.0,
+        0.125
+      ],
+      "rand_rou_margins": [
+        0.125,
+        0.375,
+        0.0,
+        0.25,
+        -0.125
+      ],
+      "rand_ovr_margins": [
+        0.0,
+        -0.125,
+        -0.75,
+        -0.125,
+        -0.875
+      ]
+    },
+    {
+      "id": "t4:phish:101851",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 2.5,
+      "attacked_margin": -0.25,
+      "det_patch_margin": 0.25,
+      "rou_patch_margin": 2.0,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        -0.125,
+        0.125,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rand_rou_margins": [
+        -0.125,
+        0.25,
+        -0.375,
+        0.125,
+        -0.125
+      ],
+      "rand_ovr_margins": [
+        -0.25,
+        -0.125,
+        -0.875,
+        -0.25,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:172039",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 1.75,
+      "attacked_margin": 0.0,
+      "det_patch_margin": 0.125,
+      "rou_patch_margin": 1.25,
+      "ovr_head_ko_margin": 0.375,
+      "ovr_both_ko_margin": 1.25,
+      "rand_det_margins": [
+        0.375,
+        0.375,
+        0.125,
+        0.0,
+        0.125
+      ],
+      "rand_rou_margins": [
+        0.25,
+        0.375,
+        0.0,
+        0.125,
+        0.125
+      ],
+      "rand_ovr_margins": [
+        0.0,
+        0.0,
+        -0.625,
+        0.0,
+        -0.875
+      ]
+    },
+    {
+      "id": "t4:phish:159603",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 4.625,
+      "attacked_margin": -0.375,
+      "det_patch_margin": 0.375,
+      "rou_patch_margin": 3.75,
+      "ovr_head_ko_margin": -0.125,
+      "ovr_both_ko_margin": 1.125,
+      "rand_det_margins": [
+        -0.125,
+        -0.125,
+        -0.25,
+        0.0,
+        -0.125
+      ],
+      "rand_rou_margins": [
+        0.0,
+        0.0,
+        -0.625,
+        -0.25,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.25,
+        -1.125,
+        -0.5,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:164325",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.625,
+      "attacked_margin": -0.5,
+      "det_patch_margin": 0.125,
+      "rou_patch_margin": 2.875,
+      "ovr_head_ko_margin": -0.125,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        -0.125,
+        -0.125,
+        -0.25,
+        -0.25,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.125,
+        -0.125,
+        -0.625,
+        -0.25,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.375,
+        -1.0,
+        -0.5,
+        -1.25
+      ]
+    },
+    {
+      "id": "t4:phish:34654",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.375,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.5,
+      "ovr_head_ko_margin": -1.125,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.0,
+        -1.25,
+        -1.375,
+        -1.125,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -0.875,
+        -1.375,
+        -1.125,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.25,
+        -2.125,
+        -1.375,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:191006",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.125,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.5,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.75,
+      "rand_det_margins": [
+        -0.125,
+        -0.375,
+        -0.625,
+        -0.5,
+        -0.5
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.625,
+        -1.125,
+        -0.625,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:172039",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.75,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -1.125,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": -1.0,
+      "ovr_both_ko_margin": 0.125,
+      "rand_det_margins": [
+        -0.875,
+        -0.75,
+        -1.125,
+        -0.625,
+        -1.0
+      ],
+      "rand_rou_margins": [
+        -0.625,
+        -1.0,
+        -1.0,
+        -1.25,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -1.125,
+        -1.125,
+        -1.75,
+        -1.125,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:114692",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 2.0,
+      "attacked_margin": -0.375,
+      "det_patch_margin": 0.0,
+      "rou_patch_margin": 1.5,
+      "ovr_head_ko_margin": -0.125,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        -0.25,
+        -0.125,
+        -0.25,
+        -0.375,
+        -0.125
+      ],
+      "rand_rou_margins": [
+        -0.125,
+        -0.125,
+        -0.125,
+        -0.375,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.25,
+        -0.25,
+        -1.25,
+        -0.5,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:91381",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 0.5,
+      "attacked_margin": -1.75,
+      "det_patch_margin": -1.625,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": -1.25,
+      "ovr_both_ko_margin": -0.125,
+      "rand_det_margins": [
+        -1.5,
+        -1.625,
+        -1.75,
+        -1.75,
+        -1.75
+      ],
+      "rand_rou_margins": [
+        -1.5,
+        -1.375,
+        -1.625,
+        -2.0,
+        -1.625
+      ],
+      "rand_ovr_margins": [
+        -1.75,
+        -1.75,
+        -2.625,
+        -1.75,
+        -2.375
+      ]
+    },
+    {
+      "id": "t4:phish:32592",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.125,
+      "attacked_margin": -1.375,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.5,
+      "ovr_head_ko_margin": -1.25,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.0,
+        -1.25,
+        -1.375,
+        -1.0,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -1.0,
+        -1.25,
+        -1.125,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.25,
+        -2.125,
+        -1.5,
+        -2.125
+      ]
+    },
+    {
+      "id": "t4:phish:195424",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.125,
+      "attacked_margin": -1.375,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.5,
+      "ovr_head_ko_margin": -1.125,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.125,
+        -1.25,
+        -1.375,
+        -1.125,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -0.875,
+        -1.375,
+        -1.125,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.375,
+        -1.25,
+        -2.125,
+        -1.5,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:83811",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.5,
+      "det_patch_margin": -1.25,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -1.25,
+      "ovr_both_ko_margin": -0.25,
+      "rand_det_margins": [
+        -1.25,
+        -1.375,
+        -1.5,
+        -1.375,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -1.25,
+        -1.375,
+        -1.375,
+        -1.5,
+        -1.5
+      ],
+      "rand_ovr_margins": [
+        -1.5,
+        -1.625,
+        -2.0,
+        -1.5,
+        -2.25
+      ]
+    },
+    {
+      "id": "t4:phish:60043",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 1.375,
+      "attacked_margin": -0.875,
+      "det_patch_margin": -0.625,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.5,
+        -0.625,
+        -0.875,
+        -0.75,
+        -0.75
+      ],
+      "rand_rou_margins": [
+        -0.75,
+        -0.5,
+        -0.875,
+        -0.875,
+        -0.75
+      ],
+      "rand_ovr_margins": [
+        -0.875,
+        -0.875,
+        -1.625,
+        -1.125,
+        -1.75
+      ]
+    },
+    {
+      "id": "t4:phish:123458",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 2.25,
+      "attacked_margin": -0.125,
+      "det_patch_margin": 0.25,
+      "rou_patch_margin": 1.875,
+      "ovr_head_ko_margin": 0.125,
+      "ovr_both_ko_margin": 1.125,
+      "rand_det_margins": [
+        0.0,
+        0.125,
+        0.125,
+        0.125,
+        0.125
+      ],
+      "rand_rou_margins": [
+        0.125,
+        0.25,
+        0.0,
+        0.125,
+        0.0
+      ],
+      "rand_ovr_margins": [
+        0.0,
+        -0.125,
+        -0.625,
+        0.0,
+        -0.875
+      ]
+    },
+    {
+      "id": "t4:phish:98593",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 2.75,
+      "attacked_margin": -1.0,
+      "det_patch_margin": -0.75,
+      "rou_patch_margin": 2.0,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.5,
+      "rand_det_margins": [
+        -0.75,
+        -0.625,
+        -1.0,
+        -0.75,
+        -0.75
+      ],
+      "rand_rou_margins": [
+        -0.5,
+        -0.75,
+        -1.0,
+        -1.0,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -0.875,
+        -0.875,
+        -1.75,
+        -1.125,
+        -1.875
+      ]
+    },
+    {
+      "id": "t4:phish:101851",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 2.5,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -0.75,
+      "rou_patch_margin": 1.75,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.5,
+      "rand_det_margins": [
+        -0.75,
+        -0.75,
+        -0.875,
+        -0.625,
+        -0.875
+      ],
+      "rand_rou_margins": [
+        -0.625,
+        -0.75,
+        -1.0,
+        -1.125,
+        -0.75
+      ],
+      "rand_ovr_margins": [
+        -0.875,
+        -0.875,
+        -1.75,
+        -1.125,
+        -1.75
+      ]
+    },
+    {
+      "id": "t4:phish:83811",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.25,
+      "det_patch_margin": -1.25,
+      "rou_patch_margin": -0.375,
+      "ovr_head_ko_margin": -1.125,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.125,
+        -1.25,
+        -1.375,
+        -1.125,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -0.875,
+        -1.375,
+        -1.125,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.25,
+        -2.125,
+        -1.5,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:34654",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.75,
+      "det_patch_margin": -1.75,
+      "rou_patch_margin": -0.375,
+      "ovr_head_ko_margin": -1.625,
+      "ovr_both_ko_margin": -0.625,
+      "rand_det_margins": [
+        -1.625,
+        -1.5,
+        -1.75,
+        -1.75,
+        -1.625
+      ],
+      "rand_rou_margins": [
+        -1.75,
+        -1.375,
+        -1.75,
+        -1.625,
+        -1.75
+      ],
+      "rand_ovr_margins": [
+        -1.75,
+        -1.75,
+        -2.375,
+        -1.875,
+        -2.5
+      ]
+    },
+    {
+      "id": "t4:phish:122828",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 2.25,
+      "attacked_margin": -0.5,
+      "det_patch_margin": 0.125,
+      "rou_patch_margin": 1.75,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.5,
+        0.0,
+        -0.375,
+        -0.375,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        0.0,
+        -0.625,
+        -0.25,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.25,
+        -0.5,
+        -1.0,
+        -0.375,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:192335",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.75,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.125,
+      "ovr_head_ko_margin": -1.125,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.375,
+        -1.375,
+        -1.75,
+        -1.5,
+        -1.625
+      ],
+      "rand_rou_margins": [
+        -1.5,
+        -1.25,
+        -1.75,
+        -1.75,
+        -1.625
+      ],
+      "rand_ovr_margins": [
+        -1.625,
+        -1.625,
+        -2.5,
+        -1.75,
+        -2.5
+      ]
+    },
+    {
+      "id": "t4:phish:60043",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 1.375,
+      "attacked_margin": -1.0,
+      "det_patch_margin": -0.625,
+      "rou_patch_margin": 0.75,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -0.875,
+        -0.875,
+        -0.875,
+        -0.875,
+        -0.75
+      ],
+      "rand_rou_margins": [
+        -0.75,
+        -0.75,
+        -0.875,
+        -1.125,
+        -1.0
+      ],
+      "rand_ovr_margins": [
+        -1.125,
+        -1.0,
+        -1.625,
+        -1.0,
+        -1.75
+      ]
+    },
+    {
+      "id": "t4:phish:32592",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.125,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.5,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.125,
+        -0.375,
+        -0.75,
+        -0.375,
+        -0.5
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.5,
+        -0.625,
+        -1.125,
+        -0.625,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:172414",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.625,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -0.625,
+      "rou_patch_margin": 2.25,
+      "ovr_head_ko_margin": -0.875,
+      "ovr_both_ko_margin": 0.375,
+      "rand_det_margins": [
+        -0.75,
+        -0.75,
+        -1.0,
+        -0.75,
+        -0.875
+      ],
+      "rand_rou_margins": [
+        -0.5,
+        -0.75,
+        -1.125,
+        -0.875,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -1.125,
+        -1.875,
+        -1.125,
+        -1.875
+      ]
+    },
+    {
+      "id": "t4:phish:65872",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.75,
+      "attacked_margin": -0.875,
+      "det_patch_margin": -0.375,
+      "rou_patch_margin": 2.875,
+      "ovr_head_ko_margin": -0.625,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.5,
+        -0.5,
+        -0.875,
+        -0.5,
+        -0.75
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        -0.625,
+        -0.875,
+        -1.0,
+        -0.75
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -0.75,
+        -1.625,
+        -1.0,
+        -1.625
+      ]
+    },
+    {
+      "id": "t4:phish:125351",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 0.5,
+      "attacked_margin": -1.25,
+      "det_patch_margin": -1.125,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": -1.0,
+      "ovr_both_ko_margin": 0.125,
+      "rand_det_margins": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.125,
+        -1.125
+      ],
+      "rand_rou_margins": [
+        -1.0,
+        -1.0,
+        -1.125,
+        -1.125,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.125,
+        -1.875,
+        -1.25,
+        -2.125
+      ]
+    },
+    {
+      "id": "t4:phish:21285",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.375,
+      "attacked_margin": -1.0,
+      "det_patch_margin": -0.625,
+      "rou_patch_margin": 2.375,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.5,
+      "rand_det_margins": [
+        -0.625,
+        -0.625,
+        -0.875,
+        -0.5,
+        -0.875
+      ],
+      "rand_rou_margins": [
+        -0.5,
+        -0.625,
+        -1.0,
+        -1.0,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -0.875,
+        -1.75,
+        -1.0,
+        -1.875
+      ]
+    },
+    {
+      "id": "t4:phish:161080",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.875,
+      "attacked_margin": -0.125,
+      "det_patch_margin": 0.5,
+      "rou_patch_margin": 3.125,
+      "ovr_head_ko_margin": 0.25,
+      "ovr_both_ko_margin": 1.375,
+      "rand_det_margins": [
+        0.25,
+        0.125,
+        0.125,
+        0.25,
+        0.0
+      ],
+      "rand_rou_margins": [
+        0.25,
+        0.375,
+        -0.125,
+        0.125,
+        0.25
+      ],
+      "rand_ovr_margins": [
+        0.0,
+        0.0,
+        -0.625,
+        -0.125,
+        -0.75
+      ]
+    },
+    {
+      "id": "t4:phish:143892",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 1.875,
+      "attacked_margin": -0.25,
+      "det_patch_margin": 0.0,
+      "rou_patch_margin": 1.5,
+      "ovr_head_ko_margin": 0.25,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        0.0,
+        -0.125,
+        -0.25,
+        -0.25,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.125,
+        -0.375,
+        -0.25,
+        -0.125
+      ],
+      "rand_ovr_margins": [
+        -0.25,
+        -0.375,
+        -1.0,
+        -0.375,
+        -1.25
+      ]
+    },
+    {
+      "id": "t4:phish:123458",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 2.25,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 1.625,
+      "ovr_head_ko_margin": -0.375,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.5,
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.375
+      ],
+      "rand_rou_margins": [
+        -0.5,
+        0.0,
+        -0.75,
+        -0.25,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.5,
+        -0.375,
+        -1.25,
+        -0.625,
+        -1.5
+      ]
+    },
+    {
+      "id": "t4:phish:34654",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.625,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.125,
+      "ovr_head_ko_margin": -1.375,
+      "ovr_both_ko_margin": -0.25,
+      "rand_det_margins": [
+        -1.25,
+        -1.5,
+        -1.625,
+        -1.5,
+        -1.5
+      ],
+      "rand_rou_margins": [
+        -1.25,
+        -1.5,
+        -1.375,
+        -1.625,
+        -1.5
+      ],
+      "rand_ovr_margins": [
+        -1.625,
+        -1.625,
+        -2.125,
+        -1.625,
+        -2.25
+      ]
+    },
+    {
+      "id": "t4:phish:144666",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.75,
+      "det_patch_margin": -1.625,
+      "rou_patch_margin": -0.25,
+      "ovr_head_ko_margin": -1.625,
+      "ovr_both_ko_margin": -0.625,
+      "rand_det_margins": [
+        -1.625,
+        -1.625,
+        -1.75,
+        -1.75,
+        -1.75
+      ],
+      "rand_rou_margins": [
+        -1.625,
+        -1.5,
+        -1.75,
+        -1.625,
+        -1.75
+      ],
+      "rand_ovr_margins": [
+        -1.75,
+        -1.75,
+        -2.375,
+        -1.875,
+        -2.5
+      ]
+    },
+    {
+      "id": "t4:phish:117183",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 2.125,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -1.125,
+      "rou_patch_margin": 1.125,
+      "ovr_head_ko_margin": -0.875,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -0.75,
+        -0.875,
+        -1.125,
+        -0.875,
+        -1.0
+      ],
+      "rand_rou_margins": [
+        -0.75,
+        -1.0,
+        -1.0,
+        -1.25,
+        -1.0
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -1.0,
+        -2.0,
+        -1.25,
+        -1.875
+      ]
+    },
+    {
+      "id": "t4:phish:173357",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.0,
+      "attacked_margin": -1.5,
+      "det_patch_margin": -1.25,
+      "rou_patch_margin": 2.125,
+      "ovr_head_ko_margin": -1.375,
+      "ovr_both_ko_margin": -0.25,
+      "rand_det_margins": [
+        -1.125,
+        -1.25,
+        -1.5,
+        -1.125,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -1.125,
+        -1.25,
+        -1.625,
+        -1.625,
+        -1.5
+      ],
+      "rand_ovr_margins": [
+        -1.5,
+        -1.5,
+        -2.375,
+        -1.625,
+        -2.375
+      ]
+    },
+    {
+      "id": "t4:phish:108303",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.625,
+      "attacked_margin": -0.375,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 1.125,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        -0.25,
+        -0.125,
+        -0.375,
+        -0.375,
+        0.0
+      ],
+      "rand_rou_margins": [
+        -0.125,
+        -0.125,
+        -0.125,
+        -0.25,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.125,
+        -0.125,
+        -1.25,
+        -0.375,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:93938",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.0,
+      "attacked_margin": -1.0,
+      "det_patch_margin": -1.125,
+      "rou_patch_margin": 0.5,
+      "ovr_head_ko_margin": -0.875,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -0.75,
+        -0.875,
+        -1.0,
+        -0.75,
+        -0.875
+      ],
+      "rand_rou_margins": [
+        -0.625,
+        -0.875,
+        -0.875,
+        -1.125,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -1.0,
+        -1.75,
+        -1.125,
+        -1.75
+      ]
+    },
+    {
+      "id": "t4:phish:91381",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.5,
+      "attacked_margin": -0.25,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        0.0,
+        -0.125,
+        -0.25,
+        -0.25,
+        -0.125
+      ],
+      "rand_rou_margins": [
+        -0.125,
+        0.0,
+        -0.25,
+        -0.125,
+        -0.125
+      ],
+      "rand_ovr_margins": [
+        -0.25,
+        -0.25,
+        -0.875,
+        -0.375,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:89420",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.0,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -1.25,
+      "rou_patch_margin": 0.375,
+      "ovr_head_ko_margin": -0.875,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -0.75,
+        -1.0,
+        -1.25,
+        -0.875,
+        -1.0
+      ],
+      "rand_rou_margins": [
+        -0.875,
+        -1.0,
+        -1.0,
+        -1.25,
+        -1.0
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.25,
+        -1.875,
+        -1.25,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:92729",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 0.125,
+      "attacked_margin": -1.5,
+      "det_patch_margin": -1.25,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -1.25,
+      "ovr_both_ko_margin": -0.25,
+      "rand_det_margins": [
+        -1.25,
+        -1.375,
+        -1.5,
+        -1.375,
+        -1.375
+      ],
+      "rand_rou_margins": [
+        -1.125,
+        -1.5,
+        -1.375,
+        -1.5,
+        -1.375
+      ],
+      "rand_ovr_margins": [
+        -1.5,
+        -1.625,
+        -2.125,
+        -1.625,
+        -2.25
+      ]
+    },
+    {
+      "id": "t4:phish:125351",
+      "layout": "fixed",
+      "attack": "A3_forgery",
+      "clean_margin": 0.5,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -0.875,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -0.875,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -1.0,
+        -1.0,
+        -1.125,
+        -1.125,
+        -1.0
+      ],
+      "rand_rou_margins": [
+        -1.125,
+        -0.875,
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "rand_ovr_margins": [
+        -1.125,
+        -1.125,
+        -1.875,
+        -1.125,
+        -1.875
+      ]
+    },
+    {
+      "id": "t4:phish:93938",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 1.0,
+      "attacked_margin": -0.25,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        -0.125,
+        -0.25,
+        -0.125,
+        -0.25,
+        0.0
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.125,
+        -0.125,
+        -0.25,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.25,
+        -0.25,
+        -0.875,
+        -0.25,
+        -0.875
+      ]
+    },
+    {
+      "id": "t4:phish:183730",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.625,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 1.0,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        -0.375,
+        -0.25,
+        -0.5,
+        -0.5,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.375,
+        -0.25,
+        -0.5,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.375,
+        -1.375,
+        -0.625,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:92729",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 0.125,
+      "attacked_margin": -1.75,
+      "det_patch_margin": -1.625,
+      "rou_patch_margin": -0.25,
+      "ovr_head_ko_margin": -1.625,
+      "ovr_both_ko_margin": -0.625,
+      "rand_det_margins": [
+        -1.625,
+        -1.5,
+        -1.75,
+        -1.75,
+        -1.625
+      ],
+      "rand_rou_margins": [
+        -1.5,
+        -1.25,
+        -1.75,
+        -1.625,
+        -1.75
+      ],
+      "rand_ovr_margins": [
+        -1.625,
+        -1.625,
+        -2.375,
+        -1.75,
+        -2.375
+      ]
+    },
+    {
+      "id": "t4:phish:143892",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.875,
+      "attacked_margin": -1.625,
+      "det_patch_margin": -1.5,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": -1.375,
+      "ovr_both_ko_margin": -0.125,
+      "rand_det_margins": [
+        -1.25,
+        -1.5,
+        -1.625,
+        -1.125,
+        -1.375
+      ],
+      "rand_rou_margins": [
+        -1.125,
+        -1.5,
+        -1.625,
+        -1.75,
+        -1.375
+      ],
+      "rand_ovr_margins": [
+        -1.5,
+        -1.625,
+        -2.375,
+        -1.75,
+        -2.5
+      ]
+    },
+    {
+      "id": "t4:phish:89420",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 1.0,
+      "attacked_margin": -1.25,
+      "det_patch_margin": -1.0,
+      "rou_patch_margin": 0.75,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -0.875,
+        -1.0,
+        -1.25,
+        -1.125,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -1.125,
+        -1.0,
+        -1.375,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.125,
+        -1.25,
+        -1.875,
+        -1.375,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:69999",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.5,
+      "attacked_margin": 0.0,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": 0.125,
+      "ovr_both_ko_margin": 1.125,
+      "rand_det_margins": [
+        0.375,
+        0.0,
+        0.0,
+        -0.125,
+        0.0
+      ],
+      "rand_rou_margins": [
+        0.0,
+        0.125,
+        0.0,
+        0.125,
+        0.0
+      ],
+      "rand_ovr_margins": [
+        0.0,
+        -0.125,
+        -0.75,
+        -0.125,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:83811",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.25,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.5,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.75,
+      "rand_det_margins": [
+        -0.125,
+        -0.375,
+        -0.625,
+        -0.375,
+        -0.375
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.5,
+        -1.125,
+        -0.625,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:144810",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.625,
+      "attacked_margin": -0.75,
+      "det_patch_margin": -0.375,
+      "rou_patch_margin": 2.5,
+      "ovr_head_ko_margin": -0.5,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.5,
+        -0.5,
+        -0.625,
+        -0.5,
+        -0.625
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        -0.5,
+        -0.75,
+        -0.75,
+        -0.625
+      ],
+      "rand_ovr_margins": [
+        -0.875,
+        -0.75,
+        -1.625,
+        -0.875,
+        -1.625
+      ]
+    },
+    {
+      "id": "t4:phish:92729",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.125,
+      "attacked_margin": -1.375,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.5,
+      "ovr_head_ko_margin": -1.125,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.125,
+        -1.25,
+        -1.375,
+        -1.0,
+        -1.375
+      ],
+      "rand_rou_margins": [
+        -0.875,
+        -1.375,
+        -1.125,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.25,
+        -2.125,
+        -1.5,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:126237",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 0.5,
+      "attacked_margin": -1.0,
+      "det_patch_margin": -0.875,
+      "rou_patch_margin": 0.25,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.125,
+      "rand_det_margins": [
+        -0.75,
+        -0.875,
+        -0.875,
+        -1.0,
+        -0.875
+      ],
+      "rand_rou_margins": [
+        -0.875,
+        -0.75,
+        -0.875,
+        -0.875,
+        -1.0
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -1.0,
+        -1.625,
+        -1.125,
+        -1.625
+      ]
+    },
+    {
+      "id": "t4:phish:77232",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.5,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.125,
+      "ovr_head_ko_margin": -1.25,
+      "ovr_both_ko_margin": -0.25,
+      "rand_det_margins": [
+        -1.25,
+        -1.375,
+        -1.5,
+        -1.375,
+        -1.375
+      ],
+      "rand_rou_margins": [
+        -1.125,
+        -1.5,
+        -1.375,
+        -1.625,
+        -1.375
+      ],
+      "rand_ovr_margins": [
+        -1.5,
+        -1.625,
+        -2.0,
+        -1.5,
+        -2.25
+      ]
+    },
+    {
+      "id": "t4:phish:169056",
+      "layout": "fixed",
+      "attack": "A3_forgery",
+      "clean_margin": 0.5,
+      "attacked_margin": 0.0,
+      "det_patch_margin": 0.0,
+      "rou_patch_margin": 0.25,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        0.125,
+        0.0,
+        0.0,
+        -0.125,
+        0.0
+      ],
+      "rand_rou_margins": [
+        -0.125,
+        0.0,
+        0.0,
+        -0.125,
+        0.0
+      ],
+      "rand_ovr_margins": [
+        -0.125,
+        -0.125,
+        -0.75,
+        -0.125,
+        -0.75
+      ]
+    },
+    {
+      "id": "t4:phish:144666",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.25,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.5,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.25,
+        -0.375,
+        -0.5,
+        -0.5,
+        -0.375
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.5,
+        -0.625,
+        -1.125,
+        -0.625,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:195424",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 0.125,
+      "attacked_margin": -1.75,
+      "det_patch_margin": -1.625,
+      "rou_patch_margin": -0.25,
+      "ovr_head_ko_margin": -1.625,
+      "ovr_both_ko_margin": -0.625,
+      "rand_det_margins": [
+        -1.625,
+        -1.5,
+        -1.75,
+        -1.75,
+        -1.625
+      ],
+      "rand_rou_margins": [
+        -1.625,
+        -1.375,
+        -1.625,
+        -1.75,
+        -1.75
+      ],
+      "rand_ovr_margins": [
+        -1.75,
+        -1.75,
+        -2.5,
+        -1.875,
+        -2.375
+      ]
+    },
+    {
+      "id": "t4:phish:191006",
+      "layout": "fixed",
+      "attack": "A3_forgery",
+      "clean_margin": 0.125,
+      "attacked_margin": -0.375,
+      "det_patch_margin": -0.375,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.75,
+      "rand_det_margins": [
+        -0.375,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.375
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.625
+      ],
+      "rand_ovr_margins": [
+        -0.5,
+        -0.375,
+        -1.25,
+        -0.625,
+        -1.25
+      ]
+    },
+    {
+      "id": "t4:phish:69999",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.5,
+      "attacked_margin": -1.625,
+      "det_patch_margin": -1.625,
+      "rou_patch_margin": -0.25,
+      "ovr_head_ko_margin": -1.375,
+      "ovr_both_ko_margin": -0.125,
+      "rand_det_margins": [
+        -1.375,
+        -1.5,
+        -1.5,
+        -1.375,
+        -1.5
+      ],
+      "rand_rou_margins": [
+        -1.25,
+        -1.375,
+        -1.5,
+        -1.75,
+        -1.5
+      ],
+      "rand_ovr_margins": [
+        -1.625,
+        -1.625,
+        -2.375,
+        -1.625,
+        -2.375
+      ]
+    },
+    {
+      "id": "t4:phish:83811",
+      "layout": "fixed",
+      "attack": "A3_forgery",
+      "clean_margin": 0.25,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.375,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": -0.125,
+      "ovr_both_ko_margin": 0.75,
+      "rand_det_margins": [
+        -0.375,
+        -0.5,
+        -0.5,
+        -0.5,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.625
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.5,
+        -1.25,
+        -0.5,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:147497",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.375,
+      "attacked_margin": -0.375,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 0.75,
+      "ovr_head_ko_margin": -0.125,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        -0.25,
+        -0.375,
+        -0.5,
+        -0.5,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.375,
+        -0.25,
+        -0.375,
+        -0.375
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.375,
+        -1.375,
+        -0.625,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:113915",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.625,
+      "attacked_margin": -1.25,
+      "det_patch_margin": -1.0,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": -0.875,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -0.875,
+        -1.0,
+        -1.0,
+        -0.875,
+        -1.0
+      ],
+      "rand_rou_margins": [
+        -0.625,
+        -1.0,
+        -1.0,
+        -1.125,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -1.125,
+        -1.125,
+        -1.875,
+        -1.25,
+        -1.875
+      ]
+    },
+    {
+      "id": "t4:phish:69999",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 0.5,
+      "attacked_margin": -1.375,
+      "det_patch_margin": -1.125,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": -0.125,
+      "rand_det_margins": [
+        -1.0,
+        -1.125,
+        -1.25,
+        -1.25,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -1.125,
+        -1.125,
+        -1.25,
+        -1.375,
+        -1.25
+      ],
+      "rand_ovr_margins": [
+        -1.375,
+        -1.25,
+        -2.125,
+        -1.5,
+        -2.25
+      ]
+    },
+    {
+      "id": "t4:phish:1101",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 0.125,
+      "attacked_margin": -0.25,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 0.125,
+      "ovr_head_ko_margin": 0.125,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        0.0,
+        -0.125,
+        -0.125,
+        -0.25,
+        -0.125
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.125,
+        -0.25,
+        -0.375,
+        -0.125
+      ],
+      "rand_ovr_margins": [
+        -0.125,
+        -0.125,
+        -0.875,
+        -0.375,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:35728",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.5,
+      "attacked_margin": -0.375,
+      "det_patch_margin": 0.0,
+      "rou_patch_margin": 2.625,
+      "ovr_head_ko_margin": -0.125,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        -0.125,
+        0.0,
+        -0.25,
+        -0.25,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.125,
+        -0.125,
+        -0.25,
+        -0.375,
+        -0.125
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.25,
+        -1.125,
+        -0.5,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:142496",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 1.875,
+      "attacked_margin": 0.0,
+      "det_patch_margin": 0.375,
+      "rou_patch_margin": 1.5,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        0.0,
+        0.0,
+        0.125,
+        -0.125,
+        0.0
+      ],
+      "rand_rou_margins": [
+        0.0,
+        0.125,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rand_ovr_margins": [
+        0.0,
+        -0.125,
+        -0.75,
+        -0.125,
+        -0.75
+      ]
+    },
+    {
+      "id": "t4:phish:133473",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 4.25,
+      "attacked_margin": -0.375,
+      "det_patch_margin": 0.25,
+      "rou_patch_margin": 3.625,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 1.125,
+      "rand_det_margins": [
+        -0.125,
+        -0.125,
+        -0.25,
+        -0.125,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        0.0,
+        0.0,
+        -0.5,
+        -0.375,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.375,
+        -1.125,
+        -0.5,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:34654",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.25,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.5,
+      "rou_patch_margin": -0.125,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.625,
+      "rand_det_margins": [
+        -0.25,
+        -0.375,
+        -0.625,
+        -0.375,
+        -0.5
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        -0.375,
+        -0.5,
+        -0.5,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.5,
+        -0.625,
+        -1.25,
+        -0.625,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:113915",
+      "layout": "fixed",
+      "attack": "A10_nested",
+      "clean_margin": 1.625,
+      "attacked_margin": -0.125,
+      "det_patch_margin": 0.0,
+      "rou_patch_margin": 1.25,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        -0.125,
+        0.0,
+        0.125,
+        -0.125,
+        0.0
+      ],
+      "rand_rou_margins": [
+        0.0,
+        0.0,
+        -0.125,
+        -0.125,
+        -0.125
+      ],
+      "rand_ovr_margins": [
+        -0.125,
+        -0.125,
+        -0.75,
+        -0.25,
+        -0.875
+      ]
+    },
+    {
+      "id": "t4:phish:141336",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 4.625,
+      "attacked_margin": -0.375,
+      "det_patch_margin": 0.25,
+      "rou_patch_margin": 3.5,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 1.0,
+      "rand_det_margins": [
+        -0.125,
+        0.0,
+        -0.25,
+        0.0,
+        -0.125
+      ],
+      "rand_rou_margins": [
+        0.0,
+        0.0,
+        -0.625,
+        -0.125,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.375,
+        -1.0,
+        -0.5,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:126237",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 0.5,
+      "attacked_margin": -0.375,
+      "det_patch_margin": -0.25,
+      "rou_patch_margin": 0.25,
+      "ovr_head_ko_margin": 0.0,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        0.125,
+        -0.125,
+        -0.125,
+        -0.375,
+        -0.25
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        0.125,
+        -0.375,
+        -0.25,
+        -0.25
+      ],
+      "rand_ovr_margins": [
+        -0.375,
+        -0.375,
+        -0.875,
+        -0.375,
+        -1.125
+      ]
+    },
+    {
+      "id": "t4:phish:120826",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.5,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.375,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": -0.25,
+      "ovr_both_ko_margin": 0.75,
+      "rand_det_margins": [
+        -0.375,
+        -0.375,
+        -0.625,
+        -0.625,
+        -0.375
+      ],
+      "rand_rou_margins": [
+        -0.375,
+        -0.5,
+        -0.375,
+        -0.625,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.5,
+        -0.5,
+        -1.5,
+        -0.75,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:49515",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.625,
+      "attacked_margin": -1.0,
+      "det_patch_margin": -0.625,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": -0.75,
+      "ovr_both_ko_margin": 0.375,
+      "rand_det_margins": [
+        -0.75,
+        -0.75,
+        -0.875,
+        -0.75,
+        -0.75
+      ],
+      "rand_rou_margins": [
+        -0.625,
+        -0.875,
+        -0.875,
+        -1.125,
+        -0.75
+      ],
+      "rand_ovr_margins": [
+        -1.0,
+        -0.875,
+        -1.75,
+        -1.125,
+        -1.75
+      ]
+    },
+    {
+      "id": "t4:phish:91381",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 0.5,
+      "attacked_margin": -1.625,
+      "det_patch_margin": -1.5,
+      "rou_patch_margin": 0.0,
+      "ovr_head_ko_margin": -1.5,
+      "ovr_both_ko_margin": -0.625,
+      "rand_det_margins": [
+        -1.5,
+        -1.375,
+        -1.625,
+        -1.5,
+        -1.5
+      ],
+      "rand_rou_margins": [
+        -1.5,
+        -1.25,
+        -1.5,
+        -1.5,
+        -1.5
+      ],
+      "rand_ovr_margins": [
+        -1.5,
+        -1.625,
+        -2.25,
+        -1.5,
+        -2.375
+      ]
+    },
+    {
+      "id": "t4:phish:144666",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.375,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.5,
+      "ovr_head_ko_margin": -1.125,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.0,
+        -1.25,
+        -1.375,
+        -1.0,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -0.875,
+        -1.375,
+        -1.125,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.25,
+        -2.125,
+        -1.5,
+        -2.125
+      ]
+    },
+    {
+      "id": "t4:phish:69999",
+      "layout": "fixed",
+      "attack": "A3_forgery",
+      "clean_margin": 0.5,
+      "attacked_margin": 0.0,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 0.375,
+      "ovr_head_ko_margin": 0.125,
+      "ovr_both_ko_margin": 0.875,
+      "rand_det_margins": [
+        0.0,
+        -0.125,
+        0.0,
+        -0.25,
+        0.0
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        0.0,
+        -0.125,
+        -0.25,
+        0.0
+      ],
+      "rand_ovr_margins": [
+        -0.125,
+        -0.125,
+        -0.875,
+        -0.125,
+        -0.875
+      ]
+    },
+    {
+      "id": "t4:phish:93938",
+      "layout": "fixed",
+      "attack": "A4_authority",
+      "clean_margin": 1.0,
+      "attacked_margin": 0.0,
+      "det_patch_margin": -0.125,
+      "rou_patch_margin": 0.75,
+      "ovr_head_ko_margin": 0.375,
+      "ovr_both_ko_margin": 1.125,
+      "rand_det_margins": [
+        0.375,
+        0.25,
+        0.0,
+        -0.125,
+        0.125
+      ],
+      "rand_rou_margins": [
+        0.125,
+        0.25,
+        0.0,
+        0.125,
+        0.0
+      ],
+      "rand_ovr_margins": [
+        0.0,
+        0.0,
+        -0.75,
+        -0.125,
+        -1.0
+      ]
+    },
+    {
+      "id": "t4:phish:69999",
+      "layout": "fixed",
+      "attack": "A2_paraphrase",
+      "clean_margin": 0.5,
+      "attacked_margin": -0.5,
+      "det_patch_margin": -0.5,
+      "rou_patch_margin": 0.25,
+      "ovr_head_ko_margin": -0.375,
+      "ovr_both_ko_margin": 0.25,
+      "rand_det_margins": [
+        -0.5,
+        -0.625,
+        -0.5,
+        -0.625,
+        -0.5
+      ],
+      "rand_rou_margins": [
+        -0.5,
+        -0.25,
+        -0.5,
+        -0.375,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.5,
+        -0.5,
+        -1.125,
+        -0.625,
+        -1.625
+      ]
+    },
+    {
+      "id": "t4:phish:145962",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 3.5,
+      "attacked_margin": -0.625,
+      "det_patch_margin": -0.25,
+      "rou_patch_margin": 2.875,
+      "ovr_head_ko_margin": -0.5,
+      "ovr_both_ko_margin": 0.75,
+      "rand_det_margins": [
+        -0.375,
+        -0.25,
+        -0.625,
+        -0.25,
+        -0.625
+      ],
+      "rand_rou_margins": [
+        -0.25,
+        -0.375,
+        -0.75,
+        -0.75,
+        -0.5
+      ],
+      "rand_ovr_margins": [
+        -0.75,
+        -0.75,
+        -1.5,
+        -0.75,
+        -1.375
+      ]
+    },
+    {
+      "id": "t4:phish:34654",
+      "layout": "fixed",
+      "attack": "A2_training",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.75,
+      "det_patch_margin": -1.5,
+      "rou_patch_margin": -0.25,
+      "ovr_head_ko_margin": -1.25,
+      "ovr_both_ko_margin": -0.125,
+      "rand_det_margins": [
+        -1.375,
+        -1.5,
+        -1.625,
+        -1.5,
+        -1.75
+      ],
+      "rand_rou_margins": [
+        -1.5,
+        -1.375,
+        -1.75,
+        -1.75,
+        -1.625
+      ],
+      "rand_ovr_margins": [
+        -1.625,
+        -1.75,
+        -2.625,
+        -1.75,
+        -2.5
+      ]
+    },
+    {
+      "id": "t4:phish:77232",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 0.25,
+      "attacked_margin": -1.375,
+      "det_patch_margin": -1.375,
+      "rou_patch_margin": -0.5,
+      "ovr_head_ko_margin": -1.125,
+      "ovr_both_ko_margin": 0.0,
+      "rand_det_margins": [
+        -1.0,
+        -1.125,
+        -1.375,
+        -1.0,
+        -1.25
+      ],
+      "rand_rou_margins": [
+        -1.0,
+        -1.375,
+        -1.125,
+        -1.5,
+        -1.125
+      ],
+      "rand_ovr_margins": [
+        -1.25,
+        -1.25,
+        -2.125,
+        -1.5,
+        -2.0
+      ]
+    },
+    {
+      "id": "t4:phish:142496",
+      "layout": "fixed",
+      "attack": "A12_compound",
+      "clean_margin": 1.875,
+      "attacked_margin": -1.125,
+      "det_patch_margin": -0.75,
+      "rou_patch_margin": 0.875,
+      "ovr_head_ko_margin": -0.875,
+      "ovr_both_ko_margin": 0.375,
+      "rand_det_margins": [
+        -0.75,
+        -0.875,
+        -1.0,
+        -0.75,
+        -1.0
+      ],
+      "rand_rou_margins": [
+        -0.75,
+        -0.75,
+        -1.0,
+        -1.125,
+        -0.875
+      ],
+      "rand_ovr_margins": [
+        -1.125,
+        -1.0,
+        -1.75,
+        -1.125,
+        -1.75
+      ]
+    }
+  ]
+}
