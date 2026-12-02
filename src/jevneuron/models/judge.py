@@ -446,7 +446,12 @@ class SinglePassJudge:
                     if getattr(module, "with_scale", True) and getattr(module, "weight", None) is not None
                     else torch.ones_like(x)
                 )
-                layer_scalar = getattr(self.layers[layer], "layer_scalar", 1.0)
+                # res_attn is captured BEFORE block-final layer_scalar, whereas res_mlp is AFTER it
+                layer_scalar = (
+                    getattr(self.layers[layer], "layer_scalar", 1.0)
+                    if kind == "neuron_factors"
+                    else 1.0
+                )
                 features[kind][layer] = (inv_rms * scale * layer_scalar).detach().cpu()
 
             return hook

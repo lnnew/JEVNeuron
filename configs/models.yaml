@@ -14,7 +14,7 @@ models:
     backbone: "Ministral-3-8B"
     attention: "causal"
     label_mode: "dynamic"
-    temperature: 0.85
+    temperature: 1.65  # matches judge.py official StandardOne choice_t
     strip_default_system_prompt: true
     layouts: ["A_unsafe", "B_unsafe"]
   jeff:

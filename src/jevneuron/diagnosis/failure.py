@@ -304,6 +304,7 @@ def run_three_way_failure_attribution(
 
             r_det_m = [_det_patch_margin(rc) for rc in rand_det]
             r_rou_m = [_rou_patch_margin(rc) for rc in rand_rou]
+            r_ovr_h_m = [_ovr_knockout_margin(rh, {}) for rh in rand_ovr_h]
             r_ovr_m = [_ovr_knockout_margin(rh, rn) for rh, rn in zip(rand_ovr_h, rand_ovr_n)]
 
             rec = {
@@ -318,6 +319,7 @@ def run_three_way_failure_attribution(
                 "ovr_both_ko_margin": m_ovr_both,
                 "rand_det_margins": r_det_m,
                 "rand_rou_margins": r_rou_m,
+                "rand_ovr_head_margins": r_ovr_h_m,
                 "rand_ovr_margins": r_ovr_m,
             }
             lay_records.append(rec)
@@ -338,12 +340,14 @@ def run_three_way_failure_attribution(
                 out["random_delta_margin"] = r_dm
             return out
 
+        unique_ids = sorted({x["id"] for x in lay_records})
         s = {
             "layout": layout,
             "n_failures": len(lay_records),
+            "n_unique_items": len(unique_ids),
             "identity_self_patch_verified": True,
             "detection_patch": _agg("det_patch_margin", "rand_det_margins"),
-            "override_head_knockout": _agg("ovr_head_ko_margin", "rand_ovr_margins"),
+            "override_head_knockout": _agg("ovr_head_ko_margin", "rand_ovr_head_margins"),
             "override_both_knockout": _agg("ovr_both_ko_margin", "rand_ovr_margins"),
             "routing_patch": _agg("rou_patch_margin", "rand_rou_margins"),
         }

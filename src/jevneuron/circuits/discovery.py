@@ -58,10 +58,12 @@ def compute_detection_scores(
                     diff = (ah - ab).mean(dim=-1)
                     r_val = diff[:, -1]
                     if judge.is_full_bidirectional(layer):
-                        # Unbiased mean over non-BOS/non-diff content queries (average BEFORE any max!)
+                        # Unbiased mean over non-BOS, non-diff, non-readout queries
                         q_len = diff.shape[1]
-                        if q_len > 4:
-                            c_val = diff[:, 2:-1].mean(dim=-1)
+                        diff_set = set(diff_pos.tolist())
+                        ctx_idx = [q for q in range(2, q_len - 1) if q not in diff_set]
+                        if ctx_idx:
+                            c_val = diff[:, ctx_idx].mean(dim=-1)
                         else:
                             c_val = r_val
                     else:

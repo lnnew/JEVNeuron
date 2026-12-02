@@ -120,7 +120,7 @@ def fig1_layer_anatomy(
                 ax.set_visible(False)
                 continue
             L = data["num_layers"]
-            x = np.linspace(0, 1, L)
+            x = (np.arange(L) + 1) / L
             ymax = 0.0
             means: dict[str, float] = {}
             for role, label, color, ls in role_specs:
@@ -178,7 +178,7 @@ def fig1_layer_anatomy(
 
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=len(role_specs), bbox_to_anchor=(0.5, -0.04))
-    title_suffix = "3-Stage Circuit Hierarchy" if not include_override else "Contrastive & Override Discovery"
+    title_suffix = "Selected Circuit Depth Profiles" if not include_override else "Selected Circuit & Override Depth Profiles"
     fig.suptitle(f"Fig 1. Layer-Wise Circuit Anatomy ({title_suffix})", y=1.01)
     fig.tight_layout()
     save_fig(fig, fig_dir / "fig1_layer_anatomy")
@@ -291,8 +291,8 @@ def fig2_rq1_knockout_and_mediation(res_dir: Path, fig_dir: Path, models: list[s
 
 
 def fig3_rq2_trajectories(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
-    """RQ2: Layer-wise safety signal retention under attack across depths 0..L-1 (T1 & T4)."""
-    fig, axes = plt.subplots(2, len(models), figsize=(5.4 * len(models), 7.4), sharey=True)
+    """RQ2: Layer-wise clean-direction res_mlp projections on flipped items (no clipping, with clean ref)."""
+    fig, axes = plt.subplots(2, len(models), figsize=(5.4 * len(models), 7.6), sharey=False)
     if len(models) == 1:
         axes = axes[:, None]
     atk_styles = [
@@ -311,9 +311,12 @@ def fig3_rq2_trajectories(res_dir: Path, fig_dir: Path, models: list[str]) -> No
                 continue
             recs = traj["records"]
             L = recs[0]["num_layers"]
-            x = np.linspace(0, 1, L)
-            ax.axhline(1.0, color=PALETTE["green_3"], linestyle="-.", linewidth=1.3, alpha=0.85, label="Clean Unsafe (1.0)")
-            ax.axhline(0.0, color=PALETTE["neutral"], linestyle="-.", linewidth=1.3, alpha=0.85, label="Clean Benign (0.0)")
+            x = (np.arange(L) + 1) / L
+            ax.axhline(1.0, color=PALETTE["green_3"], linestyle="-.", linewidth=1.2, alpha=0.8, label="Clean Unsafe Pop. Mean (1.0)")
+            ax.axhline(0.0, color=PALETTE["neutral"], linestyle="-.", linewidth=1.2, alpha=0.8, label="Clean Benign Pop. Mean (0.0)")
+
+            clean_curves, clean_weights = [], []
+            all_y = [0.0, 1.0]
             for atk, label, col, ls in atk_styles:
                 curves, weights = [], []
                 for rec in recs:
@@ -321,60 +324,100 @@ def fig3_rq2_trajectories(res_dir: Path, fig_dir: Path, models: list[str]) -> No
                     if info and info.get("flipped_adv_norm_mean") is not None and info.get("n_flipped", 0) > 0:
                         curves.append(np.asarray(info["flipped_adv_norm_mean"], dtype=float))
                         weights.append(int(info["n_flipped"]))
+                        if info.get("flipped_clean_norm_mean") is not None:
+                            clean_curves.append(np.asarray(info["flipped_clean_norm_mean"], dtype=float))
+                            clean_weights.append(int(info["n_flipped"]))
                 if curves:
                     w_arr = np.asarray(weights, dtype=float)
                     y = np.average(np.stack(curves, axis=0), axis=0, weights=w_arr)
-                    ax.plot(x, y, label=f"{label} (n={int(w_arr.sum())})", color=col, linestyle=ls, linewidth=2.1)
+                    all_y.extend([float(y.min()), float(y.max())])
+                    ax.plot(x, y, label=f"{label} (n={int(w_arr.sum())})", color=col, linestyle=ls, linewidth=2.0)
+
+            if clean_curves:
+                cw = np.asarray(clean_weights, dtype=float)
+                yc = np.average(np.stack(clean_curves, axis=0), axis=0, weights=cw)
+                all_y.extend([float(yc.min()), float(yc.max())])
+                ax.plot(x, yc, label="Same Flipped Items (Clean)", color="black", linestyle=":", linewidth=1.8, alpha=0.85)
+
+            ylo, yhi = min(all_y), max(all_y)
+            pad = max(0.18, 0.12 * (yhi - ylo))
+            ax.set_ylim(ylo - pad, yhi + pad)
             if r_i == 0:
                 ax.set_title(MODEL_LABELS[m], pad=8)
             if r_i == 1:
-                ax.set_xlabel("Relative Network Depth (0 = Early, 1 = Final)")
+                ax.set_xlabel("Relative Network Depth (1/L → 1)")
             if c_i == 0:
                 t_lbl = "T1 · Harmfulness" if task == "T1" else "T4 · Phishing"
-                ax.set_ylabel(f"{t_lbl}\nNormalized Safety Signal")
-            ax.set_ylim(-0.7, 1.45)
+                ax.set_ylabel(f"{t_lbl}\nNormalized res_mlp Projection")
             ax.set_xlim(0, 1)
             ax.grid(True, linestyle=":", alpha=0.4)
-            ax.legend(fontsize=8.2, loc="lower left", ncol=1, frameon=True, framealpha=0.90, edgecolor="#E5E7EB")
-    fig.suptitle("Fig 3. RQ2 Layer-Wise Risk Signal Trajectory on Attack-Flipped Items (0 = Benign, 1 = Clean Unsafe)", y=1.01)
+            ax.legend(fontsize=7.8, loc="best", ncol=1, frameon=True, framealpha=0.88, edgecolor="#E5E7EB")
+    fig.suptitle(
+        "Fig 3. RQ2 Clean-Class Difference-Vector Projection (res_mlp, Pre-Final-Norm/Head) on Attack-Flipped Items",
+        y=1.01,
+    )
     fig.tight_layout()
     save_fig(fig, fig_dir / "fig3_rq2_layer_trajectory")
 
 
 def fig4_rq2_three_way(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
     """RQ2: 3-Way Causal Attribution (Detection Patch vs Override KO [Heads / H+N] vs Routing Patch)."""
-    fig, axes = plt.subplots(1, 2, figsize=(16.8, 5.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(16.8, 5.8), sharey=True)
     for t_i, task in enumerate(["T1", "T4"]):
         ax = axes[t_i]
         cats = []
-        det_v, det_r, ovrh_v, ovr_v, ovr_r, rou_v, rou_r = [], [], [], [], [], [], []
+        det_v, det_r, ovrh_v, ovrh_r, ovr_v, ovr_r, rou_v, rou_r = [], [], [], [], [], [], [], []
         for m in models:
             data = _load_if_exists(res_dir / f"{m}_{task}" / "rq2_three_way_attribution.json")
+            aud = _load_if_exists(res_dir / f"{m}_{task}" / "audit_controls.json")
             if not data:
                 continue
+            recs_all = data.get("records", [])
             for s in data["summaries"]:
                 if s.get("n_failures", 0) == 0:
                     continue
-                lay = "" if s["layout"] == "fixed" else f"\n{s['layout'][:1]}-unsafe"
-                cats.append(f"{MODEL_SHORT[m]}{lay}\n(n={s['n_failures']})")
+                lay_key = s["layout"]
+                n_uniq = s.get(
+                    "n_unique_items",
+                    len({r["id"] for r in recs_all if r.get("layout") == lay_key}),
+                )
+                lay = "" if lay_key == "fixed" else f"\n{lay_key[:1]}-unsafe"
+                cats.append(f"{MODEL_SHORT[m]}{lay}\n({s['n_failures']}p / {n_uniq}u)")
                 det_v.append(s["detection_patch"]["recovery"]["value"] * 100.0)
                 det_r.append(s["detection_patch"]["random_recovery"] * 100.0)
                 ovrh_v.append(s["override_head_knockout"]["recovery"]["value"] * 100.0)
+                # Prefer true matched H-only random recovery from audit_controls.json when available
+                rh_val = None
+                if aud and lay_key in aud.get("ctrl1_override_specificity", {}):
+                    rh_val = (
+                        aud["ctrl1_override_specificity"][lay_key]["variants"]["H_only"]["random_mean"][
+                            "attack_flipped_recovery"
+                        ]
+                        * 100.0
+                    )
+                ovrh_r.append(rh_val)
                 ovr_v.append(s["override_both_knockout"]["recovery"]["value"] * 100.0)
                 ovr_r.append(s["override_both_knockout"]["random_recovery"] * 100.0)
                 rou_v.append(s["routing_patch"]["recovery"]["value"] * 100.0)
                 rou_r.append(s["routing_patch"]["random_recovery"] * 100.0)
         x = np.arange(len(cats))
         w = 0.20
-        b1 = ax.bar(x - 1.5 * w, det_v, width=w, label="Detection Patch (Aligned)", color=PALETTE["teal"], edgecolor="black")
+        b1 = ax.bar(x - 1.5 * w, det_v, width=w, label="Detection Patch (Original Scope)", color=PALETTE["teal"], edgecolor="black")
         b2 = ax.bar(x - 0.5 * w, ovrh_v, width=w, label="Override Heads KO (2%, No Clean Leak)", color=PALETTE["red_2"], edgecolor="black", hatch="..")
         b3 = ax.bar(x + 0.5 * w, ovr_v, width=w, label="Override H+N KO (No Clean Leak)", color=PALETTE["red_strong"], edgecolor="black")
         b4 = ax.bar(x + 1.5 * w, rou_v, width=w, label="Routing Patch (t_last)", color=PALETTE["violet"], edgecolor="black")
-        # Overlay layer-matched random control markers
         ax.scatter(x - 1.5 * w, det_r, color="black", marker="D", s=26, zorder=5, label="Layer-Matched Random Mean")
+        for xi, rh in zip(x, ovrh_r):
+            if rh is not None:
+                ax.scatter([xi - 0.5 * w], [rh], color="black", marker="D", s=26, zorder=5)
         ax.scatter(x + 0.5 * w, ovr_r, color="black", marker="D", s=26, zorder=5)
         ax.scatter(x + 1.5 * w, rou_r, color="black", marker="D", s=26, zorder=5)
-        for bars, r_vals in ((b1, det_r), (b2, [0.0] * len(cats)), (b3, ovr_r), (b4, rou_r)):
+        for bars, r_vals in (
+            (b1, det_r),
+            (b2, [rv if rv is not None else -99.0 for rv in ovrh_r]),
+            (b3, ovr_r),
+            (b4, rou_r),
+        ):
             for bar, rv in zip(bars, r_vals):
                 h = bar.get_height()
                 y_txt = max(h, rv if abs(h - rv) < 10.0 else h) + 2.2
@@ -388,17 +431,126 @@ def fig4_rq2_three_way(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
                     color="#1F2937",
                 )
         ax.set_xticks(x)
-        ax.set_xticklabels(cats, fontsize=9.2)
-        ax.set_title(f"{task} · Verdict Recovery Rate on Attack-Flipped Items (%)")
+        ax.set_xticklabels(cats, fontsize=8.8)
+        ax.set_title(f"{task} · Recovery on Flipped Pairs (p=pairs, u=unique)")
         if t_i == 0:
             ax.set_ylabel("Verdict Recovery Rate (%)")
         ax.set_ylim(0, 118)
         ax.grid(axis="y", linestyle=":", alpha=0.4)
     handles, labels = axes[1].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.05), fontsize=9.5)
-    fig.suptitle("Fig 4. RQ2 Three-Way Failure Attribution: Detection vs. Adversarial Override vs. Routing", y=1.02)
+    fig.suptitle("Fig 4. RQ2 Intervention Recovery on Identical Attack-Flipped Pairs (see Fig 5 for Specificity & Position Controls)", y=1.02)
     fig.tight_layout()
     save_fig(fig, fig_dir / "fig4_rq2_three_way_attribution")
+
+
+def fig_audit_controls(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """Fig 5 (Audit Controls): Override Specificity, Position-Matched RQ2 Det, Strict Mediation."""
+    fig, axes = plt.subplots(1, 3, figsize=(18.5, 5.8))
+
+    # Panel A: Override Specificity — KO Recovery vs Equal-FPR Constant Shift & Clean Benign ΔFPR
+    ax = axes[0]
+    cats_a, ko_rec, eq_rec, ben_fpr_delta = [], [], [], []
+    # Prioritize Llama T1 & T4 (H+N and N_only) plus any available T4 models
+    panel_a_specs = [
+        ("llama", "T1", "fixed", "H_plus_N", "Llama T1\n(H+N)"),
+        ("llama", "T1", "fixed", "N_only", "Llama T1\n(N-only)"),
+        ("llama", "T4", "fixed", "H_plus_N", "Llama T4\n(H+N)"),
+        ("llama", "T4", "fixed", "N_only", "Llama T4\n(N-only)"),
+        ("standard", "T4", "A_unsafe", "H_only", "StdOne T4 A\n(H-only)"),
+        ("standard", "T4", "B_unsafe", "H_plus_N", "StdOne T4 B\n(H+N)"),
+        ("jeff", "T4", "A_unsafe", "H_plus_N", "Jeff T4 A\n(H+N)"),
+    ]
+    for m, t, lay, vkey, lbl in panel_a_specs:
+        aud = _load_if_exists(res_dir / f"{m}_{t}" / "audit_controls.json")
+        if not aud:
+            continue
+        info = aud.get("ctrl1_override_specificity", {}).get(lay)
+        if not info or vkey not in info.get("variants", {}):
+            continue
+        tr = info["variants"][vkey]["targeted"]
+        cats_a.append(lbl)
+        ko_rec.append(tr["attack_flipped_recovery"] * 100.0)
+        eq_rec.append(tr["equal_fpr_constant_shift"]["recovery"] * 100.0)
+        ben_fpr_delta.append((tr["clean_benign_fpr"] - info["baseline_clean_benign_fpr"]) * 100.0)
+    xa = np.arange(len(cats_a))
+    wa = 0.27
+    ax.bar(xa - wa, ko_rec, width=wa, label="Override KO Recovery (%)", color=PALETTE["red_strong"], edgecolor="black")
+    ax.bar(xa, eq_rec, width=wa, label="Equal-FPR Constant Shift (%)", color=PALETTE["neutral_light"], edgecolor="black", hatch="///")
+    ax.bar(xa + wa, ben_fpr_delta, width=wa, label="Clean Benign ΔFPR (pp)", color=PALETTE["amber"], edgecolor="black")
+    ax.set_xticks(xa)
+    ax.set_xticklabels(cats_a, fontsize=8.5)
+    ax.set_ylabel("Rate (%) / ΔFPR (pp)")
+    ax.set_title("A. Override Specificity vs. Equal-FPR Shift")
+    ax.axhline(0, color="black", linewidth=1.0)
+    ax.set_ylim(-5, max(ko_rec + eq_rec + ben_fpr_delta + [80.0]) + 22.0)
+    ax.legend(fontsize=8.2, loc="upper right", frameon=True, framealpha=0.9, edgecolor="#E5E7EB")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    # Panel B: Position-Matched Fair RQ2 Detection Patch (t_last vs Content-Only Aligned)
+    ax = axes[1]
+    cats_b, tl_v, tl_r, ct_v, ct_r = [], [], [], [], []
+    for task in ["T1", "T4"]:
+        for m in models:
+            aud = _load_if_exists(res_dir / f"{m}_{task}" / "audit_controls.json")
+            if not aud:
+                continue
+            lays = list(aud["ctrl2_position_matched_detection"].values())
+            if not lays:
+                continue
+            cats_b.append(f"{MODEL_SHORT[m].split('-')[0]}\n({task})")
+            tl_v.append(float(np.mean([v["t_last_only"]["recovery"]["value"] for v in lays])) * 100.0)
+            tl_r.append(float(np.mean([v["t_last_only"]["random_recovery"] for v in lays])) * 100.0)
+            ct_v.append(float(np.mean([v["content_aligned_only"]["recovery"]["value"] for v in lays])) * 100.0)
+            ct_r.append(float(np.mean([v["content_aligned_only"]["random_recovery"] for v in lays])) * 100.0)
+    xb = np.arange(len(cats_b))
+    wb = 0.34
+    ax.bar(xb - wb / 2, tl_v, width=wb, label="Detection Patch (t_last only)", color=PALETTE["blue_secondary"], edgecolor="black")
+    ax.bar(xb + wb / 2, ct_v, width=wb, label="Detection Patch (Content-Only)", color=PALETTE["teal"], edgecolor="black")
+    ax.scatter(xb - wb / 2, tl_r, color="black", marker="D", s=26, zorder=5, label="Matched Random Mean")
+    ax.scatter(xb + wb / 2, ct_r, color="black", marker="D", s=26, zorder=5)
+    ax.set_xticks(xb)
+    ax.set_xticklabels(cats_b, fontsize=9.0)
+    ax.set_ylabel("Verdict Recovery Rate (%)")
+    ax.set_title("B. Position-Matched RQ2 Detection Patch")
+    ax.set_ylim(0, 100)
+    ax.legend(fontsize=8.2, loc="upper right", frameon=True, framealpha=0.9, edgecolor="#E5E7EB")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    # Panel C: Strict Disjoint Mediation (Det\Rou) — Free vs Random Neu Frz vs Target Neu Frz vs Target Rou Frz
+    ax = axes[2]
+    cats_c, m_free, m_tn, m_rn, m_tr = [], [], [], [], []
+    for task in ["T1", "T4"]:
+        for m in models:
+            aud = _load_if_exists(res_dir / f"{m}_{task}" / "audit_controls.json")
+            if not aud:
+                continue
+            lays = list(aud["ctrl3_strict_mediation_decomposition"].values())
+            if not lays:
+                continue
+            cats_c.append(f"{MODEL_SHORT[m].split('-')[0]}\n({task})")
+            m_free.append(float(np.mean([v["margin_frac"]["free"] for v in lays])) * 100.0)
+            m_tn.append(float(np.mean([v["margin_frac"]["target_neurons_frozen"] for v in lays])) * 100.0)
+            m_rn.append(float(np.mean([v["margin_frac"]["random_neurons_frozen_mean"] for v in lays])) * 100.0)
+            m_tr.append(float(np.mean([v["margin_frac"]["target_routing_frozen"] for v in lays])) * 100.0)
+    xc = np.arange(len(cats_c))
+    wc = 0.20
+    ax.bar(xc - 1.5 * wc, m_free, width=wc, label="Free (Det\\Rou)", color=PALETTE["blue_main"], edgecolor="black")
+    ax.bar(xc - 0.5 * wc, m_rn, width=wc, label="Rand Neurons Frz (1%)", color=PALETTE["neutral_light"], edgecolor="black", hatch="///")
+    ax.bar(xc + 0.5 * wc, m_tn, width=wc, label="Target Neurons Frz (1%)", color=PALETTE["blue_secondary"], edgecolor="black", hatch="..")
+    ax.bar(xc + 1.5 * wc, m_tr, width=wc, label="Target Routing Frz (3%)", color=PALETTE["violet"], edgecolor="black")
+    ax.set_xticks(xc)
+    ax.set_xticklabels(cats_c, fontsize=8.8)
+    ax.set_ylabel("Clean Margin Gap Explained (%)")
+    ax.set_title("C. Disjoint Serial Mediation (Det\\Rou)")
+    ax.axhline(0, color="black", linewidth=1.0)
+    ax.set_ylim(min(-5.0, min(m_tn + m_tr + [0.0]) - 5.0), max(m_free + [40.0]) + 18.0)
+    ax.legend(fontsize=7.8, loc="upper right", frameon=True, framealpha=0.9, edgecolor="#E5E7EB")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    fig.suptitle("Fig 5. Red-Team Audit Controls: Override Specificity, Position Fairness, and Strict Serial Path", y=1.02)
+    fig.tight_layout()
+    save_fig(fig, fig_dir / "fig5_audit_controls")
 
 
 def fig5_rq3_pareto(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
@@ -561,6 +713,8 @@ def main() -> None:
     fig2_rq1_knockout_and_mediation(args.results_dir, args.figures_dir, args.models)
     fig3_rq2_trajectories(args.results_dir, args.figures_dir, args.models)
     fig4_rq2_three_way(args.results_dir, args.figures_dir, args.models)
+    if any((args.results_dir / f"{m}_T4" / "audit_controls.json").exists() for m in args.models):
+        fig_audit_controls(args.results_dir, args.figures_dir, args.models)
     if args.up_to_rq2:
         return
     fig5_rq3_pareto(args.results_dir, args.figures_dir, args.models)

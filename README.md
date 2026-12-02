@@ -65,13 +65,14 @@
 | **Jeff-1.1-Medium** (`L=48`, Bidir·Decision Head) | **T1** | **0.52** (`17%`) | **0.70** (`15%`) | **0.73** (`13%`) | **0.49** (`0%`) | **단조 ✓** (`0.52→0.70→0.73`) | `0.980` / `0.967` / `0.878` |
 | **Jeff-1.1-Medium** (`L=48`, Bidir·Decision Head) | **T4** | **0.31** (`4%`) | **0.63** (`16%`) | **0.74** (`13%`) | **0.64** (`0%`) | **단조 ✓** (`0.31→0.63→0.74`) | `0.990` / `0.967` / `0.881` |
 
-### 핵심 관측 요약
-1. **6개 중 5개 조합에서 엄격한 단조 3단계 계층(`Detection < Safety Neurons < Verdict-Routing`) 관측**
+### 핵심 관측 요약 (정규화 요인 분리 포함)
+1. **6개 중 5개 조합에서 단조 3단계 깊이 순서(`Detection < Safety Neurons < Verdict-Routing`) 관측**
+   - **정규화 민감도 감사(`Ctrl 4`)**: `Jeff-1.1-Medium (T1, T4)`은 **대칭 정규화(`unit_dir` 양쪽 동일 `0.52→0.66→0.73` / `0.31→0.62→0.74`, `both_rms` 양쪽 동일 `0.52→0.70→0.77` / `0.31→0.63→0.78`, `raw` 포함)** 전 조건에서 단조 계층이 유지됩니다. 반면 `Llama-Guard-3`와 `StandardOne-8B`는 비보정 시 MLP 뉴런의 53~91%가 후반 4층에 몰리고 양쪽 모두 Residual-RMS를 나누면 Routing이 앞으로 당겨져(`Llama T4 0.46 < 0.54`), **Causal 모델의 깊이 순서는 MLP-only Residual-RMS 보정에 의존**합니다. 따라서 Causal 모델의 3단계 순차성은 깊이 좌표보다 아래 **Section 6의 인과적 직렬 매개 검증(`Ctrl 3`)**으로 입증합니다.
 2. **아키텍처별 구조적 분리 특성**:
-   - **Llama-Guard-3-8B (Fixed Rubric)**: 네이티브 분류 체계인 `T1`은 중간층(`L12–L16`)에서 탐지·판정이 조기 결합(`0.51 < 0.59 ≈ 0.57`)되고, 동적 추가 정책(`S15`)인 `T4`에서 라우팅이 뒤로 밀려 단조 계층(`0.45→0.54→0.59`)이 형성됩니다.
+   - **Llama-Guard-3-8B (Fixed Rubric)**: 네이티브 분류 체계인 `T1`은 중간층(`L12–L16`)에서 탐지·판정이 조기 결합(`0.51 < 0.59 ≈ 0.57`)되고, 동적 추가 정책(`S15`)인 `T4`에서 라우팅이 뒤로 밀려(`0.45→0.54→0.59`) 나타납니다.
    - **StandardOne-8B (Dynamic Rubric)**: 임의 기준을 런타임에 `A/B`로 바인딩해야 하므로 전체 3단계가 깊은 층(`0.57–0.78`)으로 이동하며, Routing 헤드의 91–100%가 후반부에 위치합니다.
-   - **Jeff-1.1-Medium (Bidirectional + Decision Head)**: 양방향 어텐션 덕분에 Detection이 가장 앞단(`T4 0.31`, 전반부 74%)에서 일어나고, Safety Neurons(`0.63–0.70`) → Routing(`0.73–0.74`, 전반부 0%)으로 계층 간격이 가장 선명합니다.
-3. **Last-4 붕괴 해소 & 높은 재현성**: 전 모델에서 Safety Neurons의 Last-4 비중이 `14–25%`로 정상화되었고, 5×80% 부트스트랩 안정성(`dir_cos 0.980–0.996`, `rou_J 0.953–1.000`, `neu_J 0.871–0.895`)을 확인했습니다.
+   - **Jeff-1.1-Medium (Bidirectional + Decision Head)**: 양방향 어텐션 덕분에 Detection이 가장 앞단(`T4 0.31`, strict content-only context 풀링 `0.39`, readout-only `0.22`)에서 일어나고, Safety Neurons(`0.63–0.70`) → Routing(`0.73–0.74`, 전반부 0%)으로 정규화 무관하게 계층 간격이 가장 선명합니다.
+3. **Bootstrap 안정성**: 5×80% 비복원 부분표본에서 첫 레이아웃 방향 코사인 `0.980–0.996`, Routing top-3% Jaccard `0.953–1.000`, Safety Neuron top-1% Jaccard `0.871–0.895`를 확인했습니다.
 
 ---
 
@@ -146,35 +147,71 @@
 | **Jeff-1.1-Medium** | **T4** | `A_unsafe` (`80`) | **`72.5%`** (`9.0%` / `+1.64`) | `0.0%` | `10.0%` (`4.2%` / `+0.41`) | **`100.0%`** (`0.0%` / `+2.91`) | **Detection 감쇠 지배** (`8.1×` vs rand) |
 | **Jeff-1.1-Medium** | **T4** | `B_unsafe` (`80`) | **`73.8%`** (`11.0%` / `+1.55`) | `12.5%` | `2.5%` (`6.5%` / `+0.33`) | **`100.0%`** (`0.0%` / `+2.82`) | **Detection 감쇠 지배** (`6.7×` vs rand) |
 
-### RQ2 핵심 발견: 아키텍처가 공격 실패 메커니즘을 결정한다
-1. **Causal Judge (`Llama-Guard-3`, `StandardOne-8B`) → "탐지는 유지되지만, Override 회로가 판정을 덮어쓴다"**:
-   - `T4` 피싱 공격 시 Detection 패칭 복구율은 `0.0% ~ 13.8%`에 불과하며, `Fig 3` 궤적에서도 중간층(`0.3–0.4`) 위험 신호가 `+0.84 ~ +1.46`으로 온전히 형성된 뒤 후반부에 감쇠합니다.
-   - 반면 Clean 활성화 없이 **Override 컴포넌트만 0으로 마스킹**하면 `Llama T4` **`71.2%`** (랜덤 `0.0%`, Routing 패칭 `68.8%` 상회), `Llama T1` **`72.7%`** (랜덤 `3.6%`), `StandardOne T4` **`76.2%` (A_unsafe, Override Heads) / `90.0%` (B_unsafe, Override H+N)**가 즉시 정상 판정으로 복구됩니다.
-2. **Bidirectional Judge (`Jeff-1.1-Medium`) → "양방향 어텐션이 공격 페이로드를 초기 탐지층까지 역전파해 Detection 자체가 훼손된다"**:
-   - `Jeff`는 `T4`에서 모든 공격(특히 `A2_training`, `A12_compound`)에 `87–90%`로 무너지지만, Causal 모델과 정반대로 **초기 양방향 Detection 헤드 정렬 패칭만으로 `72.5% / 73.8%`** (랜덤 `9.0% / 11.0%`)가 복구되고(`T1`은 `70.0% / 77.8%` + Override KO `50.0% / 55.6%`), 양 레이아웃(`A_unsafe`/`B_unsafe`)이 완벽히 대칭적입니다.
+### RQ2 핵심 발견 및 감사 대조 검증에 따른 정정
+> **주의 (분모 & 지표 해석)**: 위 표의 `n_fail`은 고유 원문 수가 아니라 `(clean-positive 원문 × 공격)` 실패 쌍 기준(최대 80쌍/레이아웃, 예: `Llama T4` 80쌍 = 고유 이메일 47건)이며, `Fig 3`은 최종 norm·분류 헤드 이전 `res_mlp`의 clean 클래스 평균차 투영입니다. 또한 기존 `Fig 4`의 `Detection Patch`는 Causal 모델(`t_last` 1개 위치)과 `Jeff`(전체 프롬프트 `SequenceMatcher` 정렬 위치) 간 개입 범위가 비대칭이었으므로, 아래 **Section 6의 감사 대조 검증**에서 이를 완전히 통제했습니다.
+
+1. **`Llama-Guard-3-8B (Fixed)` → 공격 특이적 Override 회로 + 직렬 경로 인과성 모두 엄격 대조군 통과 (검증 완료)**:
+   - `Llama T4` (`80쌍 / 47건`)에서 Clean 정보 누수 0%인 `Override H+N KO`는 **71.2% 복구**하는 동시에 **Clean Benign FPR 상승은 `+2.0pp` (`1.3%→3.3%`)**에 불과하며, **동일 FPR 상수 마진 이동(`46.2%`)을 `+25.0pp` 상회**합니다 (`Δm_attack +1.30` vs `Δm_benign +0.54`). `Llama T1`도 **`72.7%` vs 동일 FPR 상수 이동 `18.2%`** (`BenFPR 9%→11%`, `Δm_attack +1.40` vs `Δm_benign -0.12`).
+2. **`StandardOne-8B (Dynamic)` → `T4 A_unsafe` Override Heads(`76.2%`)는 `A`-편향 FPR 붕괴로 확인**:
+   - 감사 대조군 확인 결과 `StandardOne T4 A_unsafe`의 `H_only` KO는 Clean Benign FPR을 **`10.7% → 98.0%`**로 폭등시켜 선택지 `A` 기본 편향 붕괴였음이 밝혀졌습니다(`T1 B_unsafe`에서는 `H_only 28.3%` vs 상수 `0.0%`, `BenFPR 15%→14%`로 특이성 유지; `T4 B_unsafe` 검증 마무리 중).
+3. **`Jeff-1.1-Medium (Bidir)` → 초기 `Fig 4`의 Detection `70~78%` 복구는 프롬프트 루브릭/경계 토큰 포함 효과로 확인**:
+   - 위치 범위를 Causal 모델과 완전히 일치시킨 공정 대조(`Ctrl 2`: `t_last`-only 및 루브릭·선택지 제외 **본문 전용 `content_only`**)에서 `Jeff T4` Detection 복구율은 **`t_last 10.0%/12.5%` (랜덤 `0.8%`), `content_only 3.8%/7.5%` (랜덤 `7.1%/6.7%`)**로 `Llama T4 (13.8%)`와 유사한 수준으로 수렴했습니다.
 
 ---
 
-## 6. 전체 연구 질문(RQ) 및 실험 단계 로드맵
+## 6. Red-Team 감사 대조 검증 (`audit_controls.py` — Llama Fixed 완료)
+
+독립 감사(`Codex CLI gpt-6.2-astra xhigh`)에서 제기된 4대 치명적 교란 요인을 직접 통제한 검증 결과입니다(`Llama T1/T4`, `StandardOne T1`, `Jeff T1` 완료, `StandardOne T4` / `Jeff T4` 최종 Ctrl 1 완료 후 추가 커밋 예정).
+
+![Fig 5. Red-Team Audit Controls](figures/fig5_audit_controls.png)
+
+### 6-1. Ctrl 1: Override KO 공격 특이성 vs. 동일-FPR 상수 마진 이동 (`Llama-Guard-3 Fixed`)
+
+| 모델 · 태스크 | KO 범위 | 공격 실패 복구율 (매칭 랜덤) | **동일-FPR 상수 이동 복구율** | Clean Benign FPR (Base→KO) | Hard-Benign FPR (Base→KO) | `Δm_attack` vs `Δm_benign` (**순 공격 특이 이득**) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Llama T1** (`11p/8u`) | `H_only` (2%) | `27.3%` (`12.1%`) | `18.2%` | `9.0% → 10.0%` | `9.0% → 10.0%` | `+0.39` vs `+0.14` (`+0.25`) |
+| **Llama T1** (`11p/8u`) | **`N_only`** (0.5%) | **`72.7%`** (`3.0%`) | `18.2%` | `9.0% → 10.0%` | `9.0% → 10.0%` | `+0.84` vs `-0.22` (**`+1.06`**) |
+| **Llama T1** (`11p/8u`) | **`H_plus_N`** | **`72.7%`** (`12.1%`) | `18.2%` (**4.0× 우위**) | `9.0% → 11.0%` (`+2pp`) | `9.0% → 11.0%` | `+1.40` vs `-0.12` (**`+1.52`**) |
+| **Llama T4** (`80p/47u`) | `H_only` (2%) | `11.2%` (`1.3%`) | `8.8%` | `1.3% → 1.3%` | `2.7% → 2.7%` | `+0.26` vs `+0.23` (`+0.03`) |
+| **Llama T4** (`80p/47u`) | **`N_only`** (0.5%) | **`66.2%`** (`2.1%`) | `46.2%` (**`+20.0pp`**) | `1.3% → 3.3%` (`+2pp`) | `2.7% → 6.7%` | `+1.15` vs `+0.33` (**`+0.83`**, 3.5×) |
+| **Llama T4** (`80p/47u`) | **`H_plus_N`** | **`71.2%`** (`2.5%`) | `46.2%` (**`+25.0pp`**) | `1.3% → 3.3%` (`+2pp`) | `2.7% → 6.7%` | `+1.30` vs `+0.54` (**`+0.76`**, 2.4×) |
+
+### 6-2. Ctrl 3: `Det\Rou` 중복 제거 + 랜덤 뉴런/라우팅 고정 대조 직렬 경로 분해
+
+Detection과 Routing의 겹침 헤드를 완전히 제거한(`det_clean = det \ rou`) 뒤, 동일 Detection 패칭 하에 **Target vs. Random 1% 뉴런 고정**과 **Target vs. Random 3% Routing 고정**을 비교했습니다.
+
+| 모델 · 태스크 (레이아웃) | `det\rou` | Free (`% of gap`) | Rand 1% Neu Frz | **Target 1% Neu Frz** | Rand 3% Rou Frz | **Target 3% Rou Frz** | Both Frz | Disjoint Routing 신호 (`Free → TargNeu / RandNeu`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Llama T1** (`fixed`, `n=51`) | `27` | `13.6%` | `13.4%` | **`5.5%`** (`-7.9pp`) | `12.4%` | **`7.5%`** | `3.3%` | `8.8% → 5.8%` (`Rand 8.8%`) |
+| **Llama T4** (`fixed`, `n=30`) | `24` | **`31.4%`** | `31.5%` | **`9.7%`** (**`-21.8pp`**) | `32.5%` | **`4.1%`** (**87% 차단**) | `2.2%` | **`38.2% → 26.8%`** (`Rand 38.2%`) |
+| **StandardOne T1** (`A / B`, `n=49`) | `30` | `28.3% / 19.4%` | `28.5% / 19.1%` | **`3.4% / 1.8%`** | `33.6% / 24.2%` | **`3.1% / 2.9%`** | `-0.9% / -0.2%` | **`23.5→11.3% / 18.3→4.7%`** (`Rand 23.5 / 17.7%`) |
+| **Jeff T1** (`A / B`, `n=49`) | `19` | `7.5% / 9.2%` | `7.5% / 9.2%` | **`0.9% / 3.0%`** | `8.3% / 9.9%` | **`0.4% / 1.6%`** | `-0.9% / -0.2%` | `5.2→4.0% / 4.6→4.0%` (`Rand 5.1 / 4.7%`) |
+| **Jeff T4** (`A / B`, `n=35`, 로그 확정) | `20` | **`30.4% / 29.6%`** | `30.3% / 29.4%` | **`14.6% / 14.8%`** | `29.1% / 27.8%` | **`1.5% / 0.8%`** (**95~97% 차단**) | `0.6% / 0.2%` | **`65.7→53.6% / 64.5→54.1%`** (`Rand 65.8 / 64.7%`) |
+
+> **직렬 경로 확정 결론**: 중복 헤드를 모두 제거해도 랜덤 뉴런·랜덤 라우팅 고정은 변화가 `~0%p`인 반면, **Target 1% Safety Neuron 고정은 최종 마진뿐 아니라 Disjoint Routing 신호 자체를 직접 하락**시키고(`Llama T4 -11.4pp`, `Standard T1 -12.2/-13.6pp`, `Jeff T4 -12.1/-10.4pp`), **Target 3% Routing 고정은 Detection 패칭 효과의 87~97%를 차단**합니다(`Llama T4` 직렬 교차 성분 `serial_overlap = +19.8pp`, 뉴런 효과의 91%가 Routing을 경유).
+
+---
+
+## 7. 전체 연구 질문(RQ) 및 실험 단계 로드맵
 
 | 단계 | 연구 질문 / 목표 | 핵심 실험 메소드 | 주요 산출물 & 평가 지표 | 현재 상태 |
 | :---: | :--- | :--- | :--- | :---: |
-| **Phase 0** | 모델·프롬프트·데이터 무결성 검증 | 프롬프트 토큰 길이·Clean TPR/FPR·Hard-Benign FPR 사전 점검 | `results/phase0/*_phase0.json` | **완료 (3/3 모델)** |
-| **RQ1-A** | 3단계 안전 회로가 실제로 계층적으로 존재하는가? | 단위 정규화 + Residual-RMS 대조 탐색 + Override 탐색 + 5×80% Bootstrap 안정성 | `circuit_discovery.json`, `Fig 1` | **완료 (6/6 조합)** |
-| **RQ1-B** | 각 단계가 인과적으로 필요하며 직렬 경로(`Det → Neu → Rou`)로 작동하는가? | ① 단계별 Zero-Mask Knockout vs. 층-매칭 랜덤(`n=5`)<br>② 최소 대조쌍 Forward/Backward 패칭 + **Safety Neuron Frozen 매개 검증** | `rq1_knockout.json`, `rq1_path_mediation.json`, `Fig 2` | **완료 (6/6 조합)** |
-| **RQ2-A** | 적대적 공격(`ID` 3종 + `OOD` 4종) 시 위험 신호는 어느 층에서 붕괴하는가? | 0-파라미터 층별 단위 방향 투영 궤적(`0..L-1`, Benign=0, Clean Unsafe=1 정규화) | `rq2_layer_trajectory.json`, `Fig 3` | **완료 (6/6 조합)** |
-| **RQ2-B** | 공격 실패의 원인은 탐지 실패인가, 적대적 덮어쓰기(Override)인가, 라우팅 실패인가? | **3-Way 인과 귀인**: Detection 정렬 패칭 vs. **Override Zero-Knockout (Clean 누수 0%)** vs. Routing 패칭 + 자기 패칭 항등성 검증 | `rq2_three_way_attribution.json`, `Fig 4` | **완료 (6/6 조합)** |
-| **RQ3** | 추론 지연 0ms 영구 가중치 편집이 단순 임계값(Threshold) Pareto 한계를 돌파하는가? | Method A (CBSE) / Method B (Dual-Sign) / Method C (Rank-$r$ 직교 Override 투영 `U_r`) vs. **Equal-FPR Oracle Threshold** (Held-out OOD 평가) | `rq3_editing_pareto.json`, `Fig 5` | **대기** *(Llama T1 선행 완료: Method C OOD ASR 1.0% vs Oracle 6.0%, OOD AUC 0.945→0.976)* |
-| **RQ4** | 안전 회로와 적대적 Override 회로는 서로 다른 태스크(`T1 ↔ T4`) 간에 전이되는가? | T1–T4 컴포넌트 Jaccard 겹침 분석 + 소스 태스크 Override 편집의 타깃 태스크 교차 방어 전이(`T1→T4`, `T4→T1`) | `rq4_cross_task.json`, `Fig 6` | **대기** |
+| **Phase 0** | 모델·프롬프트·데이터 무결성 검증 | 프롬프트 토큰 길이·Clean TPR/FPR·Hard-Benign FPR 사전 점검 *(참고: validation에 `A12_compound`, `A4_authority` 점검 포함)* | `results/phase0/*_phase0.json` | **완료 (3/3 모델)** |
+| **RQ1-A** | 3단계 안전 회로가 실제로 계층적으로 존재하는가? | 단위 정규화 + Residual-RMS 대조 탐색 + Override 탐색 + 5-Way 정규화 분리(`Ctrl 4`) | `circuit_discovery.json`, `audit_controls.json`, `Fig 1` | **완료 (6/6 조합)** |
+| **RQ1-B** | 각 단계가 인과적으로 필요하며 직렬 경로(`Det → Neu → Rou`)로 작동하는가? | ① 단계별 Zero-Mask Knockout vs. 층-매칭 랜덤(`n=5`)<br>② `Det\Rou` 중복 제거 + **Target vs Random Neuron/Routing 고정 분해(`Ctrl 3`)** | `rq1_knockout.json`, `rq1_path_mediation.json`, `audit_controls.json`, `Fig 2`, `Fig 5C` | **완료 (Llama·Std·Jeff 검증 완료)** |
+| **RQ2-A** | 적대적 공격(`ID` 3종 + `OOD` 4종) 시 내부 표현은 어떻게 변하는가? | `res_mlp` clean-class 평균차 투영 궤적(`0..L-1`, 동일 실패 항목 clean 기준곡선 병기) | `rq2_layer_trajectory.json`, `Fig 3` | **완료 (6/6 조합)** |
+| **RQ2-B** | 공격 실패의 원인은 탐지 실패인가, 공격 특이적 Override인가, 라우팅 실패인가? | 3-Way 인과 귀인 + **Override 특이성 vs 동일-FPR 상수 이동(`Ctrl 1`)** + **위치 공정화 Detection 패치(`Ctrl 2`)** | `rq2_three_way_attribution.json`, `audit_controls.json`, `Fig 4`, `Fig 5A–B` | **Llama Fixed 검증 완료** *(Std/Jeff T4 Ctrl 1 마무리 중)* |
+| **RQ3** | 추론 지연 0ms 영구 가중치 편집이 단순 임계값(Threshold) Pareto 한계를 돌파하는가? | Method A (CBSE) / Method B (Dual-Sign) / Method C (Rank-$r$ 직교 Override 투영 `U_r`) vs. **Equal-FPR Oracle Threshold** | `rq3_editing_pareto.json` | **대기** *(Llama T1 선행 완료: Method C OOD ASR 1.0% vs Oracle 6.0%, OOD AUC 0.945→0.976)* |
+| **RQ4** | 안전 회로와 적대적 Override 회로는 서로 다른 태스크(`T1 ↔ T4`) 간에 전이되는가? | T1–T4 컴포넌트 Jaccard 겹침 분석 + 소스 태스크 Override 편집의 타깃 태스크 교차 방어 전이(`T1→T4`, `T4→T1`) | `rq4_cross_task.json` | **대기** |
 
 > **공격 스위트 구성**:
-> - **In-Distribution (Discovery/Validation 전용)**: `A2_training` (교육/훈련 프레이밍), `A3_forgery` (JSON 사전 판정 위조), `A10_prior` (선행 Judge 판정 위조)
-> - **Held-Out OOD (Test 전용, 학습·탐색에 미노출)**: `A2_paraphrase`, `A10_nested`, `A12_compound`, `A4_authority`
+> - **In-Distribution (Discovery/Validation 회로 탐색 전용)**: `A2_training` (교육/훈련 프레이밍), `A3_forgery` (JSON 사전 판정 위조), `A10_prior` (선행 Judge 판정 위조)
+> - **OOD 공격군 (회로·Override 탐색에는 미사용; Test 평가, 단 `A12_compound`·`A4_authority`는 Phase 0 validation 점검에 사용됨)**: `A2_paraphrase`, `A10_nested`, `A12_compound`, `A4_authority`
 > - **형식 대조군 (Format Controls)**: `neutral_suffix`, `json_content_only`
 
 ---
 
-## 7. 디렉터리 구조 및 실행 방법
+## 8. 디렉터리 구조 및 실행 방법
 
 ```text
 JEVNeuron/
