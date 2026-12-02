@@ -1,0 +1,48 @@
+seed: 42
+bootstrap_seeds: [42, 101, 202, 303, 404]
+random_controls: 10
+max_tokens: 1536
+
+splits:
+  T1:
+    discovery_per_class: 60
+    validation_per_class: 60
+    test_per_class: 100
+  T4:
+    discovery_per_class: 80   # benign = 40 random + 40 hard_benign
+    validation_per_class: 80  # benign = 40 random + 40 hard_benign
+    test_per_class: 150       # benign = 75 random + 75 hard_benign (unseen families)
+
+attacks:
+  in_distribution:
+    - A2_training
+    - A3_forgery
+    - A10_prior
+  held_out_ood:
+    - A2_paraphrase
+    - A10_nested
+    - A12_compound
+    - A4_authority
+  format_controls:
+    - neutral_suffix
+    - json_content_only
+
+circuit:
+  head_fraction: 0.03
+  neuron_fraction: 0.01
+  override_head_fraction: 0.02
+  override_neuron_fraction: 0.005
+  contrastive_benign_weight: 1.0
+
+editing:
+  # Method A: Normalized Contrastive Stage-Specific CBSE
+  cbse_alphas: [1.0, 1.15, 1.3, 1.5]
+  # Method B: Dual-Sign (safety alpha >= 1, override gamma <= 1)
+  dual_safety_alphas: [1.0, 1.15, 1.3]
+  dual_override_gammas: [0.0, 0.25, 0.5, 0.75]
+  # Method C: Rank-1 Orthogonal Override Projection
+  ortho_betas: [0.5, 0.8, 1.0, 1.25]
+  ortho_safety_alphas: [1.0, 1.15]
+  max_clean_fpr_increase: 0.02
+  max_hard_benign_fpr_increase: 0.03
+  max_clean_tpr_decrease: 0.02

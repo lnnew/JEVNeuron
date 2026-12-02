@@ -1,0 +1,54 @@
+{
+  "records": [
+    {
+      "layout": "A_unsafe",
+      "n_pairs": 49,
+      "mean_margin_gap": 5.913323670017476,
+      "mean_routing_signal_gap": 61.49718004404282,
+      "margin_forward_frac": 0.4626634840734945,
+      "margin_backward_frac": 0.5213042117222352,
+      "margin_backward_neurons_frozen_frac": 0.18575940097907084,
+      "margin_mediated_by_neurons_frac": 0.33554481074316433,
+      "neuron_mediation_share_of_backward": 0.6436641085914564,
+      "random_backward_margin_frac_mean": 0.10329027318837569,
+      "routing_forward_frac": 0.4473738954271876,
+      "routing_backward_frac": 0.7097984314651847,
+      "routing_backward_neurons_frozen_frac": 0.46751025553465314,
+      "random_backward_routing_frac_mean": 0.08510689956596161,
+      "paired_mediation_delta_margin_ci": {
+        "mean": 1.984185071719088,
+        "std": 0.5887675594609941,
+        "n": 49,
+        "ci95": [
+          1.8283538891853082,
+          2.1431895732280934
+        ]
+      }
+    },
+    {
+      "layout": "B_unsafe",
+      "n_pairs": 49,
+      "mean_margin_gap": 6.23380250012388,
+      "mean_routing_signal_gap": 64.64563450285671,
+      "margin_forward_frac": 0.44533431382574684,
+      "margin_backward_frac": 0.5573828837004448,
+      "margin_backward_neurons_frozen_frac": 0.23085486050240572,
+      "margin_mediated_by_neurons_frac": 0.32652802319803903,
+      "neuron_mediation_share_of_backward": 0.5858235563859286,
+      "random_backward_margin_frac_mean": 0.09812567386608947,
+      "routing_forward_frac": 0.46985762240591794,
+      "routing_backward_frac": 0.7102998284876414,
+      "routing_backward_neurons_frozen_frac": 0.44703108073501846,
+      "random_backward_routing_frac_mean": 0.07934716505314958,
+      "paired_mediation_delta_margin_ci": {
+        "mean": 2.035511207372444,
+        "std": 0.6567124753747596,
+        "n": 49,
+        "ci95": [
+          1.863460642207718,
+          2.2091884366973127
+        ]
+      }
+    }
+  ]
+}

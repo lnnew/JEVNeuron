@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Large model caches, tensors, and logs
+*.pt
+*.pth
+*.bin
+*.safetensors
+hf_cache/
+vendor_pkgs/
+logs/
+data/datasets_*.json
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

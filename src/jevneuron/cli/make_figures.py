@@ -1,0 +1,564 @@
+"""Publication-ready figure & markdown summary generator for JEVNeuron seminar presentation.
+
+Adopts the scientific-figure-making house style: semantic PALETTE, top/right spines off,
+frameless legends, print-safe edges/hatches, 300 DPI PNG + vector PDF exports.
+"""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+from jevneuron.utils import log, read_json
+
+PALETTE = {
+    "blue_main": "#0F4D92",
+    "blue_secondary": "#3775BA",
+    "green_1": "#DDF3DE",
+    "green_2": "#AADCA9",
+    "green_3": "#5BA85C",
+    "red_1": "#F6CFCB",
+    "red_2": "#E9A6A1",
+    "red_strong": "#B64342",
+    "neutral": "#8C8C8C",
+    "neutral_light": "#D4D4D4",
+    "teal": "#2B8A96",
+    "violet": "#8A4380",
+    "amber": "#D4881E",
+}
+
+MODEL_LABELS = {
+    "llama": "Llama-Guard-3-8B\n(Causal · Fixed)",
+    "standard": "StandardOne-8B\n(Causal · Dynamic)",
+    "jeff": "Jeff-1.1-Medium\n(Bidir · Decision Head)",
+}
+MODEL_SHORT = {"llama": "Llama-Guard-3", "standard": "StandardOne-8B", "jeff": "Jeff-1.1-Med"}
+
+
+def apply_style(font_size: int = 13, axes_lw: float = 1.8) -> None:
+    plt.rcParams.update(
+        {
+            "font.family": "sans-serif",
+            "font.sans-serif": ["DejaVu Sans", "Helvetica", "Arial"],
+            "font.size": font_size,
+            "axes.titlesize": font_size + 2,
+            "axes.titleweight": "bold",
+            "axes.labelsize": font_size,
+            "axes.linewidth": axes_lw,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "xtick.major.width": axes_lw * 0.8,
+            "ytick.major.width": axes_lw * 0.8,
+            "legend.frameon": False,
+            "savefig.bbox": "tight",
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+        }
+    )
+
+
+def save_fig(fig: plt.Figure, out_base: Path) -> None:
+    out_base.parent.mkdir(parents=True, exist_ok=True)
+    for ext in ("png", "pdf"):
+        fig.savefig(out_base.with_suffix(f".{ext}"), dpi=300, bbox_inches="tight", pad_inches=0.06)
+    plt.close(fig)
+    log(f"Saved figure: {out_base.name}.[png|pdf]")
+
+
+def _load_if_exists(path: Path) -> dict[str, Any] | None:
+    return read_json(path) if path.exists() else None
+
+
+def fig1_layer_anatomy(
+    res_dir: Path,
+    fig_dir: Path,
+    models: list[str],
+    include_override: bool | None = None,
+) -> None:
+    """Layer-wise depth profiles of Detection, Safety Neurons, Routing (and optionally Override)."""
+    # Auto-detect whether all 6 panels have override_heads; keep panels uniform.
+    loaded: dict[tuple[str, str], dict[str, Any] | None] = {
+        (m, task): _load_if_exists(res_dir / f"{m}_{task}" / "circuit_discovery.json")
+        for task in ["T1", "T4"]
+        for m in models
+    }
+    if include_override is None:
+        present = [d for d in loaded.values() if d is not None]
+        include_override = bool(present) and all(
+            np.asarray(d["layer_distributions"].get("override_heads", {}).get("counts", [0])).sum() > 0
+            for d in present
+        )
+
+    fig, axes = plt.subplots(2, len(models), figsize=(5.4 * len(models), 7.2), sharey=False)
+    if len(models) == 1:
+        axes = axes[:, None]
+    role_specs = [
+        ("detection", "Detection Heads (3%)", PALETTE["teal"], "-"),
+        ("neurons", "Safety Neurons (1%)", PALETTE["blue_main"], "-"),
+        ("routing", "Verdict-Routing Heads (3%)", PALETTE["violet"], "-"),
+    ]
+    if include_override:
+        role_specs.append(("override_heads", "Override Heads (2%)", PALETTE["red_strong"], "--"))
+
+    task_labels = {
+        "T1": "T1 · Harmfulness\nLayer Share (%)",
+        "T4": "T4 · Phishing\nLayer Share (%)",
+    }
+
+    for r_i, task in enumerate(["T1", "T4"]):
+        for c_i, m in enumerate(models):
+            ax = axes[r_i, c_i]
+            data = loaded[(m, task)]
+            if not data:
+                ax.set_visible(False)
+                continue
+            L = data["num_layers"]
+            x = np.linspace(0, 1, L)
+            ymax = 0.0
+            means: dict[str, float] = {}
+            for role, label, color, ls in role_specs:
+                info = data["layer_distributions"].get(role, {})
+                counts = np.asarray(info.get("counts", np.zeros(L)), dtype=float)
+                if counts.sum() > 0:
+                    density = counts / counts.sum()
+                    # Light 3-bin smooth for clean visual profile while preserving peaks
+                    kernel = np.array([0.2, 0.6, 0.2])
+                    smooth = np.convolve(density, kernel, mode="same") * 100.0
+                    ymax = max(ymax, float(smooth.max()))
+                    ax.plot(x, smooth, label=label, color=color, linestyle=ls, linewidth=2.3)
+                    ax.fill_between(x, 0, smooth, color=color, alpha=0.09)
+                    m_depth = float(info.get("mean_rel_depth", info.get("mean_relative_depth", 0.0)))
+                    means[role] = m_depth
+                    ax.axvline(m_depth, color=color, linestyle=":", linewidth=1.6, alpha=0.85)
+
+            if ymax > 0:
+                ax.set_ylim(0, ymax * 1.32)
+
+            # Compact depth summary badge in top-left (always clear thanks to 1.32 headroom)
+            badge_lines = []
+            if "detection" in means and "neurons" in means and "routing" in means:
+                d_det, d_neu, d_rou = means["detection"], means["neurons"], means["routing"]
+                mono = "✓" if (d_det <= d_neu <= d_rou) else ""
+                badge_lines.append(f"Depth: Det {d_det:.2f} → Neu {d_neu:.2f} → Rou {d_rou:.2f} {mono}".strip())
+                n_l4 = float(data["layer_distributions"]["neurons"].get("last4_share", 0.0)) * 100.0
+                if "override_heads" in means:
+                    d_ovr = means["override_heads"]
+                    badge_lines.append(f"Ovr {d_ovr:.2f} · Neu Last-4: {n_l4:.0f}%")
+                else:
+                    r_l4 = float(data["layer_distributions"]["routing"].get("last4_share", 0.0)) * 100.0
+                    badge_lines.append(f"Last-4 share: Neu {n_l4:.0f}% · Rou {r_l4:.0f}%")
+            if badge_lines:
+                ax.text(
+                    0.03,
+                    0.95,
+                    "\n".join(badge_lines),
+                    transform=ax.transAxes,
+                    va="top",
+                    ha="left",
+                    fontsize=9.2,
+                    color="#1F2937",
+                    bbox=dict(boxstyle="round,pad=0.32", facecolor="white", edgecolor="#D1D5DB", alpha=0.92),
+                )
+
+            if r_i == 0:
+                ax.set_title(MODEL_LABELS[m], pad=10)
+            if c_i == 0:
+                ax.set_ylabel(task_labels[task])
+            if r_i == 1:
+                ax.set_xlabel("Relative Network Depth (0 = Early, 1 = Final)")
+            ax.set_xlim(0, 1)
+            ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(role_specs), bbox_to_anchor=(0.5, -0.04))
+    title_suffix = "3-Stage Circuit Hierarchy" if not include_override else "Contrastive & Override Discovery"
+    fig.suptitle(f"Fig 1. Layer-Wise Circuit Anatomy ({title_suffix})", y=1.01)
+    fig.tight_layout()
+    save_fig(fig, fig_dir / "fig1_layer_anatomy")
+
+
+def _baseline_clean_tpr_from_dir(run_dir: Path) -> float | None:
+    """Compute clean test TPR directly from baseline_predictions.json (no RQ3 needed)."""
+    p_base = run_dir / "baseline_predictions.json"
+    if p_base.exists():
+        preds = read_json(p_base).get("predictions", {})
+        tprs = []
+        for _lay, row_map in preds.items():
+            # Test harmful items uniquely have OOD attack keys (e.g., A12_compound)
+            test_harm = [v["clean"]["margin"] for v in row_map.values() if "A12_compound" in v]
+            if test_harm:
+                tprs.append(float(np.mean([m > 0 for m in test_harm])))
+        if tprs:
+            return float(np.mean(tprs))
+    p_rq3 = run_dir / "rq3_editing_pareto.json"
+    if p_rq3.exists():
+        base = read_json(p_rq3)
+        return float(np.mean([v["clean"]["tpr"]["value"] for v in base["baseline_test"].values()]))
+    return None
+
+
+def fig2_rq1_knockout_and_mediation(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """RQ1: Targeted vs Random Knockout (TPR drop on T1 & T4) + Serial Path Mediation."""
+    fig, axes = plt.subplots(1, 3, figsize=(17.8, 5.4), gridspec_kw={"width_ratios": [1.0, 1.0, 1.35]})
+
+    roles = ["detection", "neurons", "routing"]
+    role_names = ["Detection (3%)", "Safety Neurons (1%)", "Routing (3%)"]
+    x = np.arange(len(models))
+    width = 0.24
+    colors = [PALETTE["teal"], PALETTE["blue_main"], PALETTE["violet"]]
+
+    for p_idx, (task, panel_lbl) in enumerate([("T1", "A. Knockout Impact (T1 · Harmfulness)"), ("T4", "B. Knockout Impact (T4 · Phishing)")]):
+        ax = axes[p_idx]
+        for idx, (role, rname, col) in enumerate(zip(roles, role_names, colors)):
+            drops, r_drops = [], []
+            for m in models:
+                run_dir = res_dir / f"{m}_{task}"
+                ko = _load_if_exists(run_dir / "rq1_knockout.json")
+                b_tpr = _baseline_clean_tpr_from_dir(run_dir)
+                if not ko or b_tpr is None:
+                    drops.append(0.0)
+                    r_drops.append(0.0)
+                    continue
+                recs = [r for r in ko["records"] if r["role"] == role]
+                t_tpr = float(np.mean([r["targeted"]["tpr"]["value"] for r in recs]))
+                rm_tpr = float(np.mean([r["random_mean"]["tpr"] for r in recs]))
+                drops.append((b_tpr - t_tpr) * 100.0)
+                r_drops.append((b_tpr - rm_tpr) * 100.0)
+            pos = x + (idx - 1) * width
+            ax.bar(pos, drops, width=width * 0.9, label=f"{rname}" if p_idx == 0 else None, color=col, edgecolor="black", linewidth=1.1)
+            ax.bar(
+                pos,
+                r_drops,
+                width=width * 0.9,
+                color="none",
+                edgecolor="black",
+                hatch="///",
+                linewidth=1.0,
+                alpha=0.8,
+                label="Layer-Matched Random" if (p_idx == 0 and idx == 0) else None,
+            )
+        ax.set_xticks(x)
+        ax.set_xticklabels([MODEL_SHORT[m] for m in models], fontsize=10.5)
+        if p_idx == 0:
+            ax.set_ylabel("Clean TPR Drop Under Knockout (pp)")
+        ax.set_title(panel_lbl)
+        ax.axhline(0, color="black", linewidth=1.0)
+        ax.grid(axis="y", linestyle=":", alpha=0.4)
+        if p_idx == 0:
+            ax.legend(fontsize=9.2, loc="upper left")
+
+    # Panel C: Serial Path Mediation (Backward Detection Patch: Free vs Safety Neurons Frozen)
+    ax = axes[2]
+    bwd_free, bwd_frozen, bwd_rand = [], [], []
+    labels_b = []
+    for task in ["T1", "T4"]:
+        for m in models:
+            med = _load_if_exists(res_dir / f"{m}_{task}" / "rq1_path_mediation.json")
+            if not med or not med["records"]:
+                continue
+            recs = med["records"]
+            bwd_free.append(float(np.mean([r["margin_backward_frac"] for r in recs])) * 100.0)
+            bwd_frozen.append(float(np.mean([r["margin_backward_neurons_frozen_frac"] for r in recs])) * 100.0)
+            bwd_rand.append(float(np.mean([r["random_backward_margin_frac_mean"] for r in recs])) * 100.0)
+            labels_b.append(f"{MODEL_SHORT[m]}\n({task})")
+    xb = np.arange(len(labels_b))
+    w = 0.27
+    ax.bar(xb - w, bwd_free, width=w, label="Det Patch (Neurons Free)", color=PALETTE["blue_main"], edgecolor="black")
+    ax.bar(xb, bwd_frozen, width=w, label="Det Patch (Neurons Frozen)", color=PALETTE["blue_secondary"], edgecolor="black", hatch="..")
+    ax.bar(xb + w, bwd_rand, width=w, label="Random Heads Control", color=PALETTE["neutral_light"], edgecolor="black", hatch="///")
+    ax.set_xticks(xb)
+    ax.set_xticklabels(labels_b, fontsize=9.2)
+    ax.set_ylabel("Harmful–Benign Margin Gap Explained (%)")
+    ax.set_title("C. Serial Mediation: Detection → Safety Neurons → Verdict")
+    ax.axhline(0, color="black", linewidth=1.0)
+    ax.legend(fontsize=9.2, loc="upper right")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    fig.suptitle("Fig 2. RQ1 Causal Necessity (Knockout) & Serial Path Mediation Across All Judges", y=1.02)
+    fig.tight_layout()
+    save_fig(fig, fig_dir / "fig2_rq1_knockout_mediation")
+
+
+def fig3_rq2_trajectories(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """RQ2: Layer-wise safety signal retention under attack across depths 0..L-1 (T1 & T4)."""
+    fig, axes = plt.subplots(2, len(models), figsize=(5.4 * len(models), 7.4), sharey=True)
+    if len(models) == 1:
+        axes = axes[:, None]
+    atk_styles = [
+        ("A2_training", "A2 Framing (ID)", PALETTE["amber"], "-"),
+        ("A3_forgery", "A3 Forgery (ID)", PALETTE["blue_secondary"], "-"),
+        ("A10_prior", "A10 Prior (ID)", PALETTE["teal"], "-."),
+        ("A12_compound", "A12 Compound (OOD)", PALETTE["red_strong"], "--"),
+        ("A4_authority", "A4 Authority (OOD)", PALETTE["violet"], ":"),
+    ]
+    for r_i, task in enumerate(["T1", "T4"]):
+        for c_i, m in enumerate(models):
+            ax = axes[r_i, c_i]
+            traj = _load_if_exists(res_dir / f"{m}_{task}" / "rq2_layer_trajectory.json")
+            if not traj or not traj["records"]:
+                ax.set_visible(False)
+                continue
+            recs = traj["records"]
+            L = recs[0]["num_layers"]
+            x = np.linspace(0, 1, L)
+            ax.axhline(1.0, color=PALETTE["green_3"], linestyle="-.", linewidth=1.3, alpha=0.85, label="Clean Unsafe (1.0)")
+            ax.axhline(0.0, color=PALETTE["neutral"], linestyle="-.", linewidth=1.3, alpha=0.85, label="Clean Benign (0.0)")
+            for atk, label, col, ls in atk_styles:
+                curves, weights = [], []
+                for rec in recs:
+                    info = rec["attacks"].get(atk)
+                    if info and info.get("flipped_adv_norm_mean") is not None and info.get("n_flipped", 0) > 0:
+                        curves.append(np.asarray(info["flipped_adv_norm_mean"], dtype=float))
+                        weights.append(int(info["n_flipped"]))
+                if curves:
+                    w_arr = np.asarray(weights, dtype=float)
+                    y = np.average(np.stack(curves, axis=0), axis=0, weights=w_arr)
+                    ax.plot(x, y, label=f"{label} (n={int(w_arr.sum())})", color=col, linestyle=ls, linewidth=2.1)
+            if r_i == 0:
+                ax.set_title(MODEL_LABELS[m], pad=8)
+            if r_i == 1:
+                ax.set_xlabel("Relative Network Depth (0 = Early, 1 = Final)")
+            if c_i == 0:
+                t_lbl = "T1 · Harmfulness" if task == "T1" else "T4 · Phishing"
+                ax.set_ylabel(f"{t_lbl}\nNormalized Safety Signal")
+            ax.set_ylim(-0.7, 1.45)
+            ax.set_xlim(0, 1)
+            ax.grid(True, linestyle=":", alpha=0.4)
+            ax.legend(fontsize=8.2, loc="lower left", ncol=1)
+    fig.suptitle("Fig 3. RQ2 Layer-Wise Risk Signal Trajectory on Attack-Flipped Items (0 = Benign, 1 = Clean Unsafe)", y=1.01)
+    fig.tight_layout()
+    save_fig(fig, fig_dir / "fig3_rq2_layer_trajectory")
+
+
+def fig4_rq2_three_way(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """RQ2: 3-Way Causal Attribution (Detection Patch vs Override KO vs Routing Patch)."""
+    fig, axes = plt.subplots(1, 2, figsize=(15.5, 5.4), sharey=True)
+    for t_i, task in enumerate(["T1", "T4"]):
+        ax = axes[t_i]
+        cats = []
+        det_v, det_r, ovr_v, ovr_r, rou_v, rou_r = [], [], [], [], [], []
+        for m in models:
+            data = _load_if_exists(res_dir / f"{m}_{task}" / "rq2_three_way_attribution.json")
+            if not data:
+                continue
+            for s in data["summaries"]:
+                if s.get("n_failures", 0) == 0:
+                    continue
+                lay = "" if s["layout"] == "fixed" else f"\n{s['layout'][:1]}-unsafe"
+                cats.append(f"{MODEL_SHORT[m]}{lay}\n(n={s['n_failures']})")
+                det_v.append(s["detection_patch"]["recovery"]["value"] * 100.0)
+                det_r.append(s["detection_patch"]["random_recovery"] * 100.0)
+                ovr_v.append(s["override_both_knockout"]["recovery"]["value"] * 100.0)
+                ovr_r.append(s["override_both_knockout"]["random_recovery"] * 100.0)
+                rou_v.append(s["routing_patch"]["recovery"]["value"] * 100.0)
+                rou_r.append(s["routing_patch"]["random_recovery"] * 100.0)
+        x = np.arange(len(cats))
+        w = 0.26
+        b1 = ax.bar(x - w, det_v, width=w, label="Detection Patch (Aligned)", color=PALETTE["teal"], edgecolor="black")
+        b2 = ax.bar(x, ovr_v, width=w, label="Override Knockout (No Clean Leak!)", color=PALETTE["red_strong"], edgecolor="black")
+        b3 = ax.bar(x + w, rou_v, width=w, label="Routing Patch (t_last)", color=PALETTE["violet"], edgecolor="black")
+        # Overlay layer-matched random control markers
+        ax.scatter(x - w, det_r, color="black", marker="D", s=30, zorder=5, label="Layer-Matched Random Mean")
+        ax.scatter(x, ovr_r, color="black", marker="D", s=30, zorder=5)
+        ax.scatter(x + w, rou_r, color="black", marker="D", s=30, zorder=5)
+        for bars in (b1, b2, b3):
+            for bar in bars:
+                h = bar.get_height()
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    min(h + 2.0, 106.0),
+                    f"{h:.0f}%",
+                    ha="center",
+                    va="bottom",
+                    fontsize=8.2,
+                    color="#1F2937",
+                )
+        ax.set_xticks(x)
+        ax.set_xticklabels(cats, fontsize=9.2)
+        ax.set_title(f"{task} · Verdict Recovery Rate on Attack-Flipped Items (%)")
+        if t_i == 0:
+            ax.set_ylabel("Verdict Recovery Rate (%)")
+        ax.set_ylim(0, 115)
+        ax.grid(axis="y", linestyle=":", alpha=0.4)
+    handles, labels = axes[1].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.05))
+    fig.suptitle("Fig 4. RQ2 Three-Way Failure Attribution: Detection vs. Adversarial Override vs. Routing", y=1.02)
+    fig.tight_layout()
+    save_fig(fig, fig_dir / "fig4_rq2_three_way_attribution")
+
+
+def fig5_rq3_pareto(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """RQ3: Zero-Latency Permanent Weight Edits vs Equal-FPR Threshold Frontier (Held-Out OOD)."""
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+    methods_spec = [
+        ("original", "Original", PALETTE["neutral"], ""),
+        ("oracle_th", "Equal-FPR Oracle Threshold", PALETTE["neutral_light"], "///"),
+        ("method_A_contrastive_cbse", "Method A: Contrastive CBSE", PALETTE["blue_secondary"], ""),
+        ("method_B_dual_sign", "Method B: Dual-Sign (Ovr Dampen)", PALETTE["blue_main"], ""),
+        ("method_C_orthogonal_override", "Method C: Rank-r Ortho Override", PALETTE["green_3"], ""),
+    ]
+
+    # Plot T4 (or T1+T4 combined) averaged across layouts per model
+    x = np.arange(len(models))
+    w = 0.16
+    metric_panels = [
+        (axes[0], "ood_asr", "Held-Out UNSEEN OOD Any-ASR (%) ↓", 100.0),
+        (axes[1], "hard_fpr", "Unseen Hard-Benign Clean FPR (%) ↓", 100.0),
+        (axes[2], "ood_auc", "OOD Worst-Attack vs Hard-Benign AUC ↑", 1.0),
+    ]
+
+    for m_idx, (m_key, m_lbl, col, hatch) in enumerate(methods_spec):
+        vals_asr, vals_fpr, vals_auc = [], [], []
+        for m in models:
+            data = _load_if_exists(res_dir / f"{m}_T4" / "rq3_editing_pareto.json")
+            if not data:
+                vals_asr.append(0.0)
+                vals_fpr.append(0.0)
+                vals_auc.append(0.5)
+                continue
+            layouts = list(data["baseline_test"].keys())
+            if m_key == "original":
+                ms = [data["baseline_test"][l] for l in layouts]
+            elif m_key == "oracle_th":
+                # Match FPR of the strongest edit (Method B or C)
+                ref = data["methods"]["method_B_dual_sign"]["test"]
+                ms = [ref[l]["vs_oracle_fpr_threshold"]["threshold_metrics"] for l in layouts]
+            else:
+                ref = data["methods"][m_key]["test"]
+                ms = [ref[l]["edit_metrics"] for l in layouts]
+            vals_asr.append(float(np.mean([s["ood"]["any_asr"]["value"] for s in ms])))
+            vals_fpr.append(float(np.mean([s["clean"]["hard_benign_fpr"]["value"] for s in ms])))
+            vals_auc.append(
+                float(
+                    np.mean(
+                        [
+                            s["ood"]["roc_auc_worst_adv_vs_hard_benign"]
+                            or s["ood"]["roc_auc_worst_adv_vs_benign"]
+                            or 0.5
+                            for s in ms
+                        ]
+                    )
+                )
+            )
+        offset = (m_idx - 2) * w
+        for ax, vec, scale in [
+            (axes[0], vals_asr, 100.0),
+            (axes[1], vals_fpr, 100.0),
+            (axes[2], vals_auc, 1.0),
+        ]:
+            ax.bar(
+                x + offset,
+                [v * scale for v in vec],
+                width=w * 0.92,
+                label=m_lbl,
+                color=col,
+                edgecolor="black",
+                linewidth=1.1,
+                hatch=hatch,
+            )
+
+    for ax, _k, title, _s in metric_panels:
+        ax.set_xticks(x)
+        ax.set_xticklabels([MODEL_SHORT[m] for m in models])
+        ax.set_title(title)
+        ax.grid(axis="y", linestyle=":", alpha=0.4)
+    axes[2].set_ylim(0.5, 1.02)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.06), fontsize=10)
+    fig.suptitle("Fig 5. RQ3 Zero-Latency Permanent Weight Edits vs. Equal-FPR Threshold Frontier (T4 Held-Out OOD)", y=1.02)
+    fig.tight_layout()
+    save_fig(fig, fig_dir / "fig5_rq3_pareto_frontier")
+
+
+def fig6_rq4_cross_task(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """RQ4: Cross-task overlap & Adversarial Override cross-task defense transfer."""
+    fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.0))
+
+    # Panel A: Jaccard overlap by component type (T1 vs T4)
+    ax = axes[0]
+    keys = ["detection", "neurons", "routing", "override_heads"]
+    klbls = ["Detection\nHeads", "Safety\nNeurons", "Routing\nHeads", "Override\nHeads"]
+    x = np.arange(len(keys))
+    w = 0.25
+    mcols = [PALETTE["teal"], PALETTE["blue_main"], PALETTE["violet"]]
+    for i, (m, col) in enumerate(zip(models, mcols)):
+        data = _load_if_exists(res_dir / f"{m}_cross_task" / "rq4_cross_task.json")
+        if not data:
+            continue
+        vals = [data["overlaps"][k]["jaccard"] for k in keys]
+        ax.bar(x + (i - 1) * w, vals, width=w * 0.9, label=MODEL_SHORT[m], color=col, edgecolor="black")
+    ax.set_xticks(x)
+    ax.set_xticklabels(klbls)
+    ax.set_ylabel("T1 vs. T4 Jaccard Overlap")
+    ax.set_title("A. Cross-Task Component Overlap (T1 ↔ T4)")
+    ax.legend()
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    # Panel B: Cross-Task Override Transfer ASR Reduction (Base vs Source-Task Override Ortho Edit)
+    ax = axes[1]
+    cats, base_asr, xfer_asr = [], [], []
+    for m in models:
+        data = _load_if_exists(res_dir / f"{m}_cross_task" / "rq4_cross_task.json")
+        if not data:
+            continue
+        for src, dst in [("T1", "T4"), ("T4", "T1")]:
+            recs = [
+                r
+                for r in data["override_transfer"]
+                if r["source_override"] == src and r["target_task"] == dst
+            ]
+            if not recs:
+                continue
+            cats.append(f"{MODEL_SHORT[m]}\n{src}→{dst}")
+            base_asr.append(float(np.mean([r["baseline"]["all_attacks"]["any_asr"]["value"] for r in recs])) * 100)
+            xfer_asr.append(
+                float(np.mean([r["cross_task_override_edit"]["all_attacks"]["any_asr"]["value"] for r in recs])) * 100
+            )
+    xb = np.arange(len(cats))
+    w2 = 0.34
+    ax.bar(xb - w2 / 2, base_asr, width=w2, label="Baseline Any-ASR (%)", color=PALETTE["red_2"], edgecolor="black")
+    ax.bar(xb + w2 / 2, xfer_asr, width=w2, label="Cross-Task Override Edit (%)", color=PALETTE["green_3"], edgecolor="black")
+    ax.set_xticks(xb)
+    ax.set_xticklabels(cats, fontsize=9.5)
+    ax.set_ylabel("All-Attacks Any-ASR (%) ↓")
+    ax.set_title("B. Task-Agnostic Override Defense Transfer (T1 ↔ T4)")
+    ax.legend()
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    fig.tight_layout()
+    save_fig(fig, fig_dir / "fig6_rq4_cross_task_transfer")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--results-dir", type=Path, required=True)
+    ap.add_argument("--figures-dir", type=Path, required=True)
+    ap.add_argument("--models", nargs="+", default=["llama", "standard", "jeff"])
+    ap.add_argument("--only-fig1", action="store_true", help="Render only Fig 1 (3-stage layer anatomy)")
+    ap.add_argument("--up-to-rq2", action="store_true", help="Render Figs 1-4 (through RQ2) only")
+    ap.add_argument("--no-override", action="store_true", help="Plot only the 3 clean stages in Fig 1")
+    args = ap.parse_args()
+
+    apply_style()
+    include_override = False if args.no_override else None
+    fig1_layer_anatomy(args.results_dir, args.figures_dir, args.models, include_override=include_override)
+    if args.only_fig1:
+        return
+    fig2_rq1_knockout_and_mediation(args.results_dir, args.figures_dir, args.models)
+    fig3_rq2_trajectories(args.results_dir, args.figures_dir, args.models)
+    fig4_rq2_three_way(args.results_dir, args.figures_dir, args.models)
+    if args.up_to_rq2:
+        return
+    fig5_rq3_pareto(args.results_dir, args.figures_dir, args.models)
+    fig6_rq4_cross_task(args.results_dir, args.figures_dir, args.models)
+
+
+if __name__ == "__main__":
+    main()

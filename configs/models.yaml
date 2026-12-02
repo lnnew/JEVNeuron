@@ -1,0 +1,27 @@
+models:
+  llama:
+    repo: "meta-llama/Llama-Guard-3-8B"
+    revision: "7327bd9f6efbbe6101dc6cc4736302b3cbb6e425"
+    local_path: "/mnt/nas2/jihyun/jev_attack/models/meta-llama--Llama-Guard-3-8B"
+    backbone: "Llama-3.1-8B"
+    attention: "causal"
+    label_mode: "fixed"
+    temperature: 1.0
+    layouts: ["fixed"]
+  standard:
+    repo: "StandardThinking/StandardOne-8B"
+    revision: "ac495d1c221297f0ae951941eff27bcf58b5ce52"
+    backbone: "Ministral-3-8B"
+    attention: "causal"
+    label_mode: "dynamic"
+    temperature: 0.85
+    strip_default_system_prompt: true
+    layouts: ["A_unsafe", "B_unsafe"]
+  jeff:
+    repo: "jgeuter/Jeff-1.1-Medium"
+    revision: "73ed9c1f5ec2f43e1eef5f455aa2e844e987ef8b"
+    backbone: "Gemma-4-12B-it"
+    attention: "bidirectional_full"
+    label_mode: "dynamic"
+    temperature: null  # loaded from serving_rule.json (choice_t)
+    layouts: ["A_unsafe", "B_unsafe"]
