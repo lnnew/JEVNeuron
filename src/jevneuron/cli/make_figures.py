@@ -457,8 +457,8 @@ def fig_audit_controls(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
         ("llama", "T1", "fixed", "N_only", "Llama T1\n(N-only)"),
         ("llama", "T4", "fixed", "H_plus_N", "Llama T4\n(H+N)"),
         ("llama", "T4", "fixed", "N_only", "Llama T4\n(N-only)"),
-        ("standard", "T4", "A_unsafe", "H_only", "StdOne T4 A\n(H-only)"),
-        ("standard", "T4", "B_unsafe", "H_plus_N", "StdOne T4 B\n(H+N)"),
+        ("standard", "T4", "A_unsafe", "H_only", "Std T4 A\n(H-only)"),
+        ("standard", "T4", "B_unsafe", "H_plus_N", "Std T4 B\n(H+N)"),
         ("jeff", "T4", "A_unsafe", "H_plus_N", "Jeff T4 A\n(H+N)"),
     ]
     for m, t, lay, vkey, lbl in panel_a_specs:
