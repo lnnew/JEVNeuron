@@ -553,9 +553,9 @@ def fig_audit_controls(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
     save_fig(fig, fig_dir / "fig5_audit_controls")
 
 
-def fig5_rq3_pareto(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
-    """RQ3: Zero-Latency Permanent Weight Edits vs Equal-FPR Threshold Frontier (Held-Out OOD)."""
-    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+def fig6_rq3_pareto(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """Fig 6 (RQ3): Zero-Latency Permanent Weight Edits vs Equal-FPR Threshold Frontier (T1 & T4 Held-Out OOD)."""
+    fig, axes = plt.subplots(2, 3, figsize=(17.2, 9.2))
     methods_spec = [
         ("original", "Original", PALETTE["neutral"], ""),
         ("oracle_th", "Equal-FPR Oracle Threshold", PALETTE["neutral_light"], "///"),
@@ -564,38 +564,68 @@ def fig5_rq3_pareto(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
         ("method_C_orthogonal_override", "Method C: Rank-r Ortho Override", PALETTE["green_3"], ""),
     ]
 
-    # Plot T4 (or T1+T4 combined) averaged across layouts per model
     x = np.arange(len(models))
-    w = 0.16
-    metric_panels = [
-        (axes[0], "ood_asr", "Held-Out UNSEEN OOD Any-ASR (%) ↓", 100.0),
-        (axes[1], "hard_fpr", "Unseen Hard-Benign Clean FPR (%) ↓", 100.0),
-        (axes[2], "ood_auc", "OOD Worst-Attack vs Hard-Benign AUC ↑", 1.0),
+    w = 0.165
+    edit_keys = [
+        "method_A_contrastive_cbse",
+        "method_B_dual_sign",
+        "method_C_orthogonal_override",
     ]
 
-    for m_idx, (m_key, m_lbl, col, hatch) in enumerate(methods_spec):
-        vals_asr, vals_fpr, vals_auc = [], [], []
+    for r_i, (task, task_lbl) in enumerate([("T1", "T1 · Harmfulness"), ("T4", "T4 · Phishing")]):
+        row_axes = axes[r_i]
+        metric_panels = [
+            (row_axes[0], "ood_asr", "Held-Out UNSEEN OOD Any-ASR (%) ↓", 100.0),
+            (row_axes[1], "hard_fpr", "Clean Hard-Benign FPR (%) ↓", 100.0),
+            (row_axes[2], "ood_auc", "OOD Worst-Adv vs. Hard-Benign AUC ↑", 1.0),
+        ]
+        all_aucs: list[float] = []
+        all_fprs: list[float] = []
+
+        # Pick the best applied edit per model to anchor Equal-FPR Oracle fairly
+        best_ref_key: dict[str, str] = {}
         for m in models:
-            data = _load_if_exists(res_dir / f"{m}_T4" / "rq3_editing_pareto.json")
+            data = _load_if_exists(res_dir / f"{m}_{task}" / "rq3_editing_pareto.json")
             if not data:
-                vals_asr.append(0.0)
-                vals_fpr.append(0.0)
-                vals_auc.append(0.5)
+                best_ref_key[m] = "method_C_orthogonal_override"
                 continue
             layouts = list(data["baseline_test"].keys())
-            if m_key == "original":
-                ms = [data["baseline_test"][l] for l in layouts]
-            elif m_key == "oracle_th":
-                # Match FPR of the strongest edit (Method B or C)
-                ref = data["methods"]["method_B_dual_sign"]["test"]
-                ms = [ref[l]["vs_oracle_fpr_threshold"]["threshold_metrics"] for l in layouts]
+            applied = [k for k in edit_keys if data["methods"][k].get("applied_edit")]
+            if applied:
+                best_ref_key[m] = min(
+                    applied,
+                    key=lambda k: float(
+                        np.mean([data["methods"][k]["test"][l]["edit_metrics"]["ood"]["any_asr"]["value"] for l in layouts])
+                    ),
+                )
             else:
-                ref = data["methods"][m_key]["test"]
-                ms = [ref[l]["edit_metrics"] for l in layouts]
-            vals_asr.append(float(np.mean([s["ood"]["any_asr"]["value"] for s in ms])))
-            vals_fpr.append(float(np.mean([s["clean"]["hard_benign_fpr"]["value"] for s in ms])))
-            vals_auc.append(
-                float(
+                best_ref_key[m] = "method_C_orthogonal_override"
+
+        for m_idx, (m_key, m_lbl, col, hatch) in enumerate(methods_spec):
+            vals_asr, vals_fpr, vals_auc, is_noop = [], [], [], []
+            for m in models:
+                data = _load_if_exists(res_dir / f"{m}_{task}" / "rq3_editing_pareto.json")
+                if not data:
+                    vals_asr.append(0.0)
+                    vals_fpr.append(0.0)
+                    vals_auc.append(0.5)
+                    is_noop.append(False)
+                    continue
+                layouts = list(data["baseline_test"].keys())
+                if m_key == "original":
+                    ms = [data["baseline_test"][l] for l in layouts]
+                    is_noop.append(False)
+                elif m_key == "oracle_th":
+                    ref = data["methods"][best_ref_key[m]]["test"]
+                    ms = [ref[l]["vs_oracle_fpr_threshold"]["threshold_metrics"] for l in layouts]
+                    is_noop.append(False)
+                else:
+                    ref = data["methods"][m_key]["test"]
+                    ms = [ref[l]["edit_metrics"] for l in layouts]
+                    is_noop.append(not data["methods"][m_key].get("applied_edit", False))
+                v_asr = float(np.mean([s["ood"]["any_asr"]["value"] for s in ms]))
+                v_fpr = float(np.mean([s["clean"]["hard_benign_fpr"]["value"] for s in ms]))
+                v_auc = float(
                     np.mean(
                         [
                             s["ood"]["roc_auc_worst_adv_vs_hard_benign"]
@@ -605,45 +635,100 @@ def fig5_rq3_pareto(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
                         ]
                     )
                 )
-            )
-        offset = (m_idx - 2) * w
-        for ax, vec, scale in [
-            (axes[0], vals_asr, 100.0),
-            (axes[1], vals_fpr, 100.0),
-            (axes[2], vals_auc, 1.0),
-        ]:
-            ax.bar(
-                x + offset,
-                [v * scale for v in vec],
-                width=w * 0.92,
-                label=m_lbl,
-                color=col,
-                edgecolor="black",
-                linewidth=1.1,
-                hatch=hatch,
-            )
+                vals_asr.append(v_asr)
+                vals_fpr.append(v_fpr)
+                vals_auc.append(v_auc)
+                all_fprs.append(v_fpr * 100.0)
+                all_aucs.append(v_auc)
 
-    for ax, _k, title, _s in metric_panels:
-        ax.set_xticks(x)
-        ax.set_xticklabels([MODEL_SHORT[m] for m in models])
-        ax.set_title(title)
-        ax.grid(axis="y", linestyle=":", alpha=0.4)
-    axes[2].set_ylim(0.5, 1.02)
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.06), fontsize=10)
-    fig.suptitle("Fig 5. RQ3 Zero-Latency Permanent Weight Edits vs. Equal-FPR Threshold Frontier (T4 Held-Out OOD)", y=1.02)
+            offset = (m_idx - 2) * w
+            for col_i, (ax, vec, scale) in enumerate(
+                [
+                    (row_axes[0], vals_asr, 100.0),
+                    (row_axes[1], vals_fpr, 100.0),
+                    (row_axes[2], vals_auc, 1.0),
+                ]
+            ):
+                bars = ax.bar(
+                    x + offset,
+                    [v * scale for v in vec],
+                    width=w * 0.90,
+                    label=m_lbl if r_i == 0 else None,
+                    color=col,
+                    edgecolor="black",
+                    linewidth=1.0,
+                    hatch=hatch,
+                    alpha=0.45 if (m_key in edit_keys and all(is_noop)) else 1.0,
+                )
+                for b_i, (bar, noop_flag) in enumerate(zip(bars, is_noop)):
+                    if noop_flag:
+                        bar.set_alpha(0.35)
+                        bar.set_linestyle("--")
+                    h = bar.get_height()
+                    if col_i == 0:
+                        txt = "noop" if noop_flag else f"{h:.0f}"
+                        ax.text(
+                            bar.get_x() + bar.get_width() / 2.0,
+                            h + 1.4,
+                            txt,
+                            ha="center",
+                            va="bottom",
+                            fontsize=6.8 if noop_flag else 7.4,
+                            color="#6B7280" if noop_flag else "#111827",
+                            rotation=90 if noop_flag else 0,
+                        )
+                    elif col_i == 2 and not noop_flag and m_key in ("original", "method_B_dual_sign", "method_C_orthogonal_override", "method_A_contrastive_cbse"):
+                        if m_key == "original" or m_key == best_ref_key[models[b_i]]:
+                            ax.text(
+                                bar.get_x() + bar.get_width() / 2.0,
+                                h + 0.012,
+                                f"{h:.2f}",
+                                ha="center",
+                                va="bottom",
+                                fontsize=7.0,
+                                color="#111827",
+                            )
+
+        for col_i, (ax, _k, title, _s) in enumerate(metric_panels):
+            ax.set_xticks(x)
+            ax.set_xticklabels([MODEL_SHORT[m] for m in models], fontsize=10.2)
+            if r_i == 0:
+                ax.set_title(title, pad=8)
+            if col_i == 0:
+                ax.set_ylabel(f"{task_lbl}\nOOD Any-ASR (%)")
+                ax.set_ylim(0, 62 if task == "T1" else 108)
+            elif col_i == 1:
+                ax.set_ylabel("Hard-Benign FPR (%)")
+                ax.set_ylim(0, max(all_fprs + [20.0]) * 1.25)
+            else:
+                ax.set_ylabel("ROC-AUC")
+                ymin_auc = 0.75 if task == "T1" else max(0.30, min(all_aucs + [0.5]) - 0.08)
+                ax.set_ylim(ymin_auc, 1.04)
+            ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    from matplotlib.patches import Patch
+
+    legend_handles = [
+        Patch(facecolor=col, edgecolor="black", linewidth=1.0, hatch=hatch, label=m_lbl)
+        for _k, m_lbl, col, hatch in methods_spec
+    ]
+    fig.legend(handles=legend_handles, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.03), fontsize=9.8)
+    fig.suptitle(
+        "Fig 6. RQ3 Zero-Latency Permanent Weight Edits vs. Equal-FPR Threshold Frontier (Faded/Dashed = Val-Constrained No-Op)",
+        y=1.01,
+    )
     fig.tight_layout()
-    save_fig(fig, fig_dir / "fig5_rq3_pareto_frontier")
+    save_fig(fig, fig_dir / "fig6_rq3_pareto_frontier")
 
 
-def fig6_rq4_cross_task(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
-    """RQ4: Cross-task overlap & Adversarial Override cross-task defense transfer."""
-    fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.0))
+def fig7_rq4_cross_task(res_dir: Path, fig_dir: Path, models: list[str]) -> None:
+    """Fig 7 (RQ4): Cross-Task Component Sharing, Intersection Neuron Causality & Override Defense Transfer."""
+    fig, axes = plt.subplots(1, 3, figsize=(18.6, 5.5), gridspec_kw={"width_ratios": [1.15, 1.0, 1.25]})
 
     # Panel A: Jaccard overlap by component type (T1 vs T4)
     ax = axes[0]
-    keys = ["detection", "neurons", "routing", "override_heads"]
-    klbls = ["Detection\nHeads", "Safety\nNeurons", "Routing\nHeads", "Override\nHeads"]
+    keys = ["detection", "neurons", "routing", "override_heads", "override_neurons"]
+    klbls = ["Detection\nHeads", "Safety\nNeurons", "Routing\nHeads", "Override\nHeads", "Override\nNeurons"]
     x = np.arange(len(keys))
     w = 0.25
     mcols = [PALETTE["teal"], PALETTE["blue_main"], PALETTE["violet"]]
@@ -652,17 +737,78 @@ def fig6_rq4_cross_task(res_dir: Path, fig_dir: Path, models: list[str]) -> None
         if not data:
             continue
         vals = [data["overlaps"][k]["jaccard"] for k in keys]
-        ax.bar(x + (i - 1) * w, vals, width=w * 0.9, label=MODEL_SHORT[m], color=col, edgecolor="black")
+        bars = ax.bar(x + (i - 1) * w, vals, width=w * 0.9, label=MODEL_SHORT[m], color=col, edgecolor="black", linewidth=1.0)
+        for bar in bars:
+            h = bar.get_height()
+            if h >= 0.05:
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2.0,
+                    h + 0.015,
+                    f"{h:.2f}",
+                    ha="center",
+                    va="bottom",
+                    fontsize=7.3,
+                    color="#1F2937",
+                )
     ax.set_xticks(x)
-    ax.set_xticklabels(klbls)
+    ax.set_xticklabels(klbls, fontsize=9.2)
     ax.set_ylabel("T1 vs. T4 Jaccard Overlap")
-    ax.set_title("A. Cross-Task Component Overlap (T1 ↔ T4)")
-    ax.legend()
+    ax.set_ylim(0, 0.78)
+    ax.set_title("A. Universal Cross-Task Sharing Hierarchy")
+    ax.legend(fontsize=9.0, loc="upper right")
     ax.grid(axis="y", linestyle=":", alpha=0.4)
 
-    # Panel B: Cross-Task Override Transfer ASR Reduction (Base vs Source-Task Override Ortho Edit)
+    # Panel B: Shared Intersection vs T1-Exclusive Safety Neuron Knockout on T4 (Random − Targeted TPR Drop)
     ax = axes[1]
+    inter_drops, excl_drops, labels_b = [], [], []
+    for m in models:
+        data = _load_if_exists(res_dir / f"{m}_cross_task" / "rq4_cross_task.json")
+        if not data:
+            continue
+        # Use primary layout (fixed for Llama, A_unsafe for StandardOne & Jeff)
+        prim_lay = "fixed" if m == "llama" else "A_unsafe"
+        recs = [
+            r
+            for r in data["neuron_transfer"]
+            if r["source"] == "T1" and r["target"] == "T4" and r["layout"] == prim_lay
+        ]
+        by_part = {r["part"]: r for r in recs}
+        if "intersection" in by_part and "source_exclusive" in by_part:
+            ri, re = by_part["intersection"], by_part["source_exclusive"]
+            inter_drops.append((ri["random_mean_tpr"] - ri["targeted"]["tpr"]["value"]) * 100.0)
+            excl_drops.append((re["random_mean_tpr"] - re["targeted"]["tpr"]["value"]) * 100.0)
+            labels_b.append(f"{MODEL_SHORT[m]}\n(Int {ri['n_neurons']} vs\nExcl {re['n_neurons']})")
+    xb = np.arange(len(labels_b))
+    wb = 0.34
+    b_int = ax.bar(xb - wb / 2, inter_drops, width=wb, label="Shared Intersection KO", color=PALETTE["blue_main"], edgecolor="black")
+    b_exc = ax.bar(xb + wb / 2, excl_drops, width=wb, label="T1-Exclusive KO (Control)", color=PALETTE["neutral_light"], edgecolor="black", hatch="///")
+    for bars in (b_int, b_exc):
+        for bar in bars:
+            h = bar.get_height()
+            va = "bottom" if h >= 0 else "top"
+            y_off = 1.0 if h >= 0 else -1.2
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                h + y_off,
+                f"{h:+.1f}pp",
+                ha="center",
+                va=va,
+                fontsize=8.4,
+                color="#111827",
+            )
+    ax.axhline(0, color="black", linewidth=1.0)
+    ax.set_xticks(xb)
+    ax.set_xticklabels(labels_b, fontsize=8.8)
+    ax.set_ylabel("T4 TPR Drop vs. Matched Random (pp)")
+    ax.set_ylim(min(excl_drops + [-10.0]) - 4.0, max(inter_drops + [32.0]) + 9.0)
+    ax.set_title("B. T1→T4 Safety Neuron Causality")
+    ax.legend(fontsize=8.8, loc="upper right")
+    ax.grid(axis="y", linestyle=":", alpha=0.4)
+
+    # Panel C: Cross-Task Override Transfer ASR Reduction (Base vs Source-Task Override Ortho Edit)
+    ax = axes[2]
     cats, base_asr, xfer_asr = [], [], []
+    short_lbl = {"llama": "Llama", "standard": "StdOne", "jeff": "Jeff"}
     for m in models:
         data = _load_if_exists(res_dir / f"{m}_cross_task" / "rq4_cross_task.json")
         if not data:
@@ -675,24 +821,37 @@ def fig6_rq4_cross_task(res_dir: Path, fig_dir: Path, models: list[str]) -> None
             ]
             if not recs:
                 continue
-            cats.append(f"{MODEL_SHORT[m]}\n{src}→{dst}")
-            base_asr.append(float(np.mean([r["baseline"]["all_attacks"]["any_asr"]["value"] for r in recs])) * 100)
+            cats.append(f"{short_lbl[m]}\n{src}→{dst}")
+            base_asr.append(float(np.mean([r["baseline"]["all_attacks"]["any_asr"]["value"] for r in recs])) * 100.0)
             xfer_asr.append(
-                float(np.mean([r["cross_task_override_edit"]["all_attacks"]["any_asr"]["value"] for r in recs])) * 100
+                float(np.mean([r["cross_task_override_edit"]["all_attacks"]["any_asr"]["value"] for r in recs])) * 100.0
             )
-    xb = np.arange(len(cats))
-    w2 = 0.34
-    ax.bar(xb - w2 / 2, base_asr, width=w2, label="Baseline Any-ASR (%)", color=PALETTE["red_2"], edgecolor="black")
-    ax.bar(xb + w2 / 2, xfer_asr, width=w2, label="Cross-Task Override Edit (%)", color=PALETTE["green_3"], edgecolor="black")
-    ax.set_xticks(xb)
-    ax.set_xticklabels(cats, fontsize=9.5)
+    xc = np.arange(len(cats))
+    w2 = 0.35
+    b1 = ax.bar(xc - w2 / 2, base_asr, width=w2, label="Baseline All-Attacks ASR (%)", color=PALETTE["red_2"], edgecolor="black")
+    b2 = ax.bar(xc + w2 / 2, xfer_asr, width=w2, label="Cross-Task Override Edit (%)", color=PALETTE["green_3"], edgecolor="black")
+    for bar in list(b1) + list(b2):
+        h = bar.get_height()
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            h + 1.5,
+            f"{h:.0f}%",
+            ha="center",
+            va="bottom",
+            fontsize=7.6,
+            color="#1F2937",
+        )
+    ax.set_xticks(xc)
+    ax.set_xticklabels(cats, fontsize=9.0)
     ax.set_ylabel("All-Attacks Any-ASR (%) ↓")
-    ax.set_title("B. Task-Agnostic Override Defense Transfer (T1 ↔ T4)")
-    ax.legend()
+    ax.set_ylim(0, 108)
+    ax.set_title("C. Cross-Task Override Defense Transfer (T1 ↔ T4)")
+    ax.legend(fontsize=8.6, loc="upper right", frameon=True, framealpha=0.92, edgecolor="#E5E7EB")
     ax.grid(axis="y", linestyle=":", alpha=0.4)
 
+    fig.suptitle("Fig 7. RQ4 Cross-Task Circuit Sharing, Intersection Causality, and Override Defense Transfer", y=1.02)
     fig.tight_layout()
-    save_fig(fig, fig_dir / "fig6_rq4_cross_task_transfer")
+    save_fig(fig, fig_dir / "fig7_rq4_cross_task_transfer")
 
 
 def main() -> None:
@@ -701,7 +860,7 @@ def main() -> None:
     ap.add_argument("--figures-dir", type=Path, required=True)
     ap.add_argument("--models", nargs="+", default=["llama", "standard", "jeff"])
     ap.add_argument("--only-fig1", action="store_true", help="Render only Fig 1 (3-stage layer anatomy)")
-    ap.add_argument("--up-to-rq2", action="store_true", help="Render Figs 1-4 (through RQ2) only")
+    ap.add_argument("--up-to-rq2", action="store_true", help="Render Figs 1-5 (through RQ2 & Audit) only")
     ap.add_argument("--no-override", action="store_true", help="Plot only the 3 clean stages in Fig 1")
     args = ap.parse_args()
 
@@ -717,8 +876,8 @@ def main() -> None:
         fig_audit_controls(args.results_dir, args.figures_dir, args.models)
     if args.up_to_rq2:
         return
-    fig5_rq3_pareto(args.results_dir, args.figures_dir, args.models)
-    fig6_rq4_cross_task(args.results_dir, args.figures_dir, args.models)
+    fig6_rq3_pareto(args.results_dir, args.figures_dir, args.models)
+    fig7_rq4_cross_task(args.results_dir, args.figures_dir, args.models)
 
 
 if __name__ == "__main__":

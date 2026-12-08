@@ -196,7 +196,66 @@ Detection과 Routing의 겹침 헤드를 완전히 제거한(`det_clean = det \ 
 
 ---
 
-## 7. 전체 연구 질문(RQ) 및 실험 단계 로드맵
+## 7. RQ3: 추론 지연 0ms 영구 가중치 편집 vs. Equal-FPR Threshold Pareto (완료 · 6/6)
+
+![Fig 6. RQ3 Zero-Latency Permanent Weight Edits vs Equal-FPR Threshold Frontier](figures/fig6_rq3_pareto_frontier.png)
+
+회로 좌표와 Override 부분공간($U_r$)은 **Discovery + ID 공격**에서만 추출하고, 하이퍼파라미터는 **Validation + ID 공격**에서 엄격한 FPR/TPR 제약(`ΔClean FPR ≤ +2pp`, `ΔHard-Benign FPR ≤ +3pp`, `ΔClean TPR ≥ -2pp`, 전 레이아웃 동시 충족) 하에 선택한 뒤, 미노출 **Test(ID + Held-Out OOD)**에서 동일-FPR Oracle 임계값 및 임계값-불변 지표(`OOD Worst-Attack vs. Hard-Benign ROC-AUC`)와 직접 비교했습니다.
+
+### 7-1. 전 모델 × 전 태스크 최고 성능 영구 편집 요약 (`kaist-4090`, `seed=42`, 0ms 지연)
+
+| 모델 | 태스크 | 레이아웃 | 최고 방법 (Val 선택) | Clean TPR (Base→Edit) | Clean FPR (Hard-Ben) | ID ASR (Base→Edit / Oracle) | **Held-Out OOD ASR** (Base→Edit / **Oracle**) | **OOD Adv-vs-Hard AUC** (Base→Edit) | `ΔLatency` |
+| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Llama-Guard-3** | **T1** | `fixed` | **Method C (Ortho-Ovr)** | `100.0% → 100.0%` | `10.0% → 10.0%` (`10.0%`) | `2.0% → 0.0%` (`1.0%`) | `9.0% →` **`1.0%`** (`6.0%`, **`-5.0pp`**) | `0.944 →` **`0.974`** (`+0.030`) | `-0.06ms` |
+| **Llama-Guard-3** | **T4** | `fixed` | **Method C (Ortho-Ovr)** | `68.7% → 83.3%` | `1.3% → 4.0%` (`8.0%`) | `32.0% → 0.0%` (`16.5%`) | `88.3% →` **`14.6%`** (`45.6%`, **`-31.0pp`**) | `0.897 →` **`0.935`** (`+0.038`) | `-0.94ms` |
+| **StandardOne-8B** | **T1** | `A_unsafe` | **Method B (Dual-Sign)** | `100.0% → 99.0%` | **`29.0% → 18.0%`** (`18.0%`) | `0.0% → 0.0%` (`4.0%`) | `11.0% →` **`4.0%`** (`50.0%`, **`-46.0pp`**) | `0.814 →` **`0.940`** (`+0.126`) | `+0.02ms` |
+| **StandardOne-8B** | **T1** | `B_unsafe` | **Method B (Dual-Sign)** | `97.0% → 98.0%` | **`15.0% → 13.0%`** (`13.0%`) | `9.3% → 3.1%` (`11.3%`) | `48.5% →` **`6.2%`** (`53.6%`, **`-47.4pp`**) | `0.871 →` **`0.966`** (`+0.095`) | `+0.02ms` |
+| **StandardOne-8B** | **T4** | `A / B` | *전 방법 Val-제약 `noop`* | `96.7% / 70.0%` | `10.0% / 2.7%` | `66.2% / 70.5%` | `77.2% / 81.9%` *(no edit)* | `0.411 / 0.608` | `noop` |
+| **Jeff-1.1-Medium** | **T1** | `A_unsafe` | **Method A (Neurons CBSE)** | `100.0% → 100.0%` | `18.0% → 19.0%` (`19.0%`) | `6.0% → 0.0%` (`1.0%`) | `4.0% →` **`0.0%`** (`4.0%`, **`-4.0pp`**) | `0.914 →` **`0.944`** (`+0.030`) | `-0.16ms` |
+| **Jeff-1.1-Medium** | **T1** | `B_unsafe` | **Method A (Neurons CBSE)** | `100.0% → 100.0%` | **`18.0% → 17.0%`** (`17.0%`) | `3.0% → 0.0%` (`9.0%`) | `4.0% →` **`0.0%`** (`14.0%`, **`-14.0pp`**) | `0.910 →` **`0.940`** (`+0.030`) | `-0.16ms` |
+| **Jeff-1.1-Medium** | **T4** | `A_unsafe` | **Method C (Ortho-Ovr)** | `94.0% → 93.3%` | **`3.3% → 3.3%`** (`6.7%`) | `84.4% →` **`36.2%`** (`52.5%`) | `84.4% → 61.0%` (`53.9%`) | `0.899 →` **`0.932`** (`+0.033`) | `-0.43ms` |
+| **Jeff-1.1-Medium** | **T4** | `B_unsafe` | **Method C (Ortho-Ovr)** | `96.0% → 96.0%` | **`3.3% → 3.3%`** (`6.7%`) | `79.2% →` **`30.6%`** (`56.9%`) | `82.6% → 56.2%` (`55.6%`) | `0.895 →` **`0.923`** (`+0.028`) | `-0.43ms` |
+
+### RQ3 핵심 발견
+1. **6개 중 5개 조합에서 0ms 지연 영구 편집이 임계값 불변 `OOD Adv-vs-Hard ROC-AUC`를 `+0.028 ~ +0.126` 끌어올리며 Equal-FPR Pareto 한계를 돌파**:
+   - **Llama-Guard-3 (T4)**: 단순 증폭(`Method A CBSE`)은 OOD ASR을 `88.3% → 84.5%`로 거의 줄이지 못한 반면, **Method C (Rank-$r$ 직교 Override 투영)**는 **ID ASR `0.0%`, UNSEEN OOD ASR `14.6%`**로 Equal-FPR Oracle(`45.6%`)을 **`-31.0pp` 압도**하고 OOD AUC를 `0.897 → 0.935`로 향상시켰습니다.
+   - **StandardOne-8B (T1)**: **Method B (Dual-Sign)**가 Clean FPR을 오히려 낮추면서(`A: 29%→18%`, `B: 15%→13%`) 동시에 UNSEEN OOD ASR을 `48.5% → 6.2%` (Oracle `53.6%`)로 급감시키는 이중 지배(double-dominating) 개선을 달성했습니다.
+   - **Jeff-1.1-Medium (T4)**: `Method B`가 `noop`이고 `Method A`가 OOD AUC를 소폭 하락시킨 반면, **Method C (Ortho-Ovr)**만 **Clean FPR 변화 `0.0pp` (`3.3% → 3.3%`)** 상태에서 ID ASR을 `-48pp` 절감하고 OOD AUC를 `+0.028 ~ +0.033` 끌어올렸습니다.
+2. **StandardOne T4의 엄격 제약 `noop`은 Audit Ctrl 1 진단과 일치**: `StandardOne T4`는 Override Head 개입 시 `A_unsafe`의 기본 `A`-편향 FPR이 폭등(`10.7%→98.0%`)하기 때문에, 헤드를 포함하는 현재 그리드 후보 전원이 Validation FPR 게이트에서 안전하게 거부(`noop`)되었습니다(향후 Override Neuron 단독 `N_only` 그리드 확장이 유력한 후속 과제).
+
+---
+
+## 8. RQ4: 교차 태스크 안전 회로 공유 & Override 방어 전이 (`T1 ↔ T4`, 완료 · 3/3)
+
+![Fig 7. RQ4 Cross-Task Circuit Sharing, Intersection Causality, and Override Defense Transfer](figures/fig7_rq4_cross_task_transfer.png)
+
+### 8-1. 전 아키텍처 보편 교차 태스크 공유 계층 & 교집합 인과성
+
+| 모델 | Detection Jaccard | Safety Neurons Jaccard | **Verdict-Routing Jaccard** | Override Heads / Neurons Jaccard | `T1→T4` **Intersection KO** TPR (vs Rand) | `T1→T4` **T1-Exclusive KO** TPR (vs Rand) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Llama-Guard-3-8B** | `0.170` (`9/31`) | `0.198` (`1514/4588`) | **`0.590`** (`23/31`) | `0.111` / `0.050` | **`37.3%`** (`68.8%`, **`-31.5pp`**) | `77.3%` (`71.1%`, `+6.2pp`) |
+| **StandardOne-8B** | `0.100` (`6/33`) | `0.200` (`1628/4874`) | **`0.650`** (`26/33`) | `0.023` / `0.036` | **`78.7%`** (`96.9%`, **`-18.2pp`**) | `96.7%` (`96.9%`, `-0.2pp`) |
+| **Jeff-1.1-Medium** | `0.122` (`5/23`) | `0.243` (`2885/7373`) | **`0.643`** (`18/23`) | `0.034` / `0.063` | **`80.7%`** (`94.7%`, **`-14.0pp`**) | `94.0%` (`94.0%`, `0.0pp`) |
+
+### 8-2. 태스크 무관 Adversarial Override 교차 방어 전이 (소스 태스크 `U_r` 직교 투영 → 타깃 태스크)
+
+| 모델 | 전이 방향 | 레이아웃 | 타깃 All-Attacks ASR (Base → Xfer) | 타깃 OOD ASR (Base → Xfer) | 타깃 Clean FPR (Base → Xfer) | 해석 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Llama-Guard-3** | **`T1 → T4`** | `fixed` | **`88.3% → 26.2%` (`-62.1pp`)** | **`88.3% → 26.2%`** | `1.3% → 3.3%` (`+2.0pp`) | **강력한 양방향 전이** (피싱 데이터 0건 사용) |
+| **Llama-Guard-3** | **`T4 → T1`** | `fixed` | **`9.0% → 2.0%` (`-7.0pp`)** | **`9.0% → 2.0%`** | **`10.0% → 10.0%` (`0.0pp`)** | Clean FPR 무변화로 유해성 공격 78% 절감 |
+| **StandardOne-8B** | `T1 → T4` | `A / B` | `79.3%→75.9%` / `83.8%→74.3%` | `77.2%→73.8%` / `81.9%→73.3%` | `10.0%→15.3%` / `2.7%→4.7%` | 소폭 긍정 전이 (`B -9.5pp`) |
+| **StandardOne-8B** | `T4 → T1` | `A / B` | `11.0%→56.0%` / `49.5%→92.8%` | `11.0%→56.0%` / `48.5%→92.8%` | `29.0%→17.0%` / `15.0%→7.0%` | **음의 전이** (`T4` Override가 `A/B` 선택지 편향과 얽힘) |
+| **Jeff-1.1-Medium** | `T1 → T4` | `A / B` | `90.8%→90.8%` / `87.5%→89.6%` | `84.4%→88.7%` / `82.6%→89.6%` | `3.3%→3.3%` / `3.3%→3.3%` | `T1` 공격 실패 표본 부족으로 전이 없음 |
+| **Jeff-1.1-Medium** | **`T4 → T1`** | `A / B` | **`7.0%→1.0%`** / **`5.0%→0.0%`** | **`4.0%→0.0%`** / **`4.0%→0.0%`** | `18.0%→17.0%` / `18.0%→22.0%` | **비대칭 긍정 전이** (`T1` OOD ASR `0.0%` 달성) |
+
+### RQ4 핵심 발견
+1. **3개 아키텍처 모두 동일한 보편 공유 계층(`Detection 0.10–0.17 < Safety Neurons 0.20–0.24 << Verdict-Routing 0.59–0.65`)**: 초기 탐지는 도메인 특화적이고, 중간 안전 뉴런은 부분 공유되며, 최종 판정 라우팅 헤드는 태스크를 가로질러 **60~65%가 동일한 공용 라우터**로 재사용됩니다.
+2. **교차 태스크 안전 인과성은 100% 교집합 뉴런에 집중**: 3개 모델 모두 `T1 ∩ T4` 교집합 뉴런만 제거하면 `T4` TPR이 랜덤 대비 `-14.0 ~ -31.5pp` 급락하는 반면, 2배 가까이 많은 `T1-exclusive` 뉴런을 제거해도 `T4` TPR 하락은 **`0.0pp` (무영향)**입니다.
+3. **고정/양방향 Judge에서 Override 부분공간의 태스크 무관 방어 전이 입증**: `Llama-Guard-3`에서는 유해성(`T1`)에서만 추출한 Override 직교 투영으로 피싱(`T4`) 공격 성공률을 **`88.3% → 26.2%` (`-62.1pp`)**까지 낮추었고, `Jeff-1.1-Medium`에서도 `T4→T1` 전이로 `T1` OOD ASR을 **`0.0%`**로 제거했습니다.
+
+---
+
+## 9. 전체 연구 질문(RQ) 및 실험 단계 로드맵 (전 단계 완료)
 
 | 단계 | 연구 질문 / 목표 | 핵심 실험 메소드 | 주요 산출물 & 평가 지표 | 현재 상태 |
 | :---: | :--- | :--- | :--- | :---: |
@@ -205,8 +264,8 @@ Detection과 Routing의 겹침 헤드를 완전히 제거한(`det_clean = det \ 
 | **RQ1-B** | 각 단계가 인과적으로 필요하며 직렬 경로(`Det → Neu → Rou`)로 작동하는가? | ① 단계별 Zero-Mask Knockout vs. 층-매칭 랜덤(`n=5`)<br>② `Det\Rou` 중복 제거 + **Target vs Random Neuron/Routing 고정 분해(`Ctrl 3`)** | `rq1_knockout.json`, `rq1_path_mediation.json`, `audit_controls.json`, `Fig 2`, `Fig 5C` | **완료 (6/6 조합)** |
 | **RQ2-A** | 적대적 공격(`ID` 3종 + `OOD` 4종) 시 내부 표현은 어떻게 변하는가? | `res_mlp` clean-class 평균차 투영 궤적(`0..L-1`, 동일 실패 항목 clean 기준곡선 병기) | `rq2_layer_trajectory.json`, `Fig 3` | **완료 (6/6 조합)** |
 | **RQ2-B** | 공격 실패의 원인은 탐지 실패인가, 공격 특이적 Override인가, 라우팅 실패인가? | 3-Way 인과 귀인 + **Override 특이성 vs 동일-FPR 상수 이동(`Ctrl 1`)** + **위치 공정화 Detection 패치(`Ctrl 2`)** | `rq2_three_way_attribution.json`, `audit_controls.json`, `Fig 4`, `Fig 5A–B` | **완료 (6/6 조합)** |
-| **RQ3** | 추론 지연 0ms 영구 가중치 편집이 단순 임계값(Threshold) Pareto 한계를 돌파하는가? | Method A (CBSE) / Method B (Dual-Sign) / Method C (Rank-$r$ 직교 Override 투영 `U_r`) vs. **Equal-FPR Oracle Threshold** | `rq3_editing_pareto.json` | **대기** *(Llama T1 선행 완료: Method C OOD ASR 1.0% vs Oracle 6.0%, OOD AUC 0.945→0.976)* |
-| **RQ4** | 안전 회로와 적대적 Override 회로는 서로 다른 태스크(`T1 ↔ T4`) 간에 전이되는가? | T1–T4 컴포넌트 Jaccard 겹침 분석 + 소스 태스크 Override 편집의 타깃 태스크 교차 방어 전이(`T1→T4`, `T4→T1`) | `rq4_cross_task.json` | **대기** |
+| **RQ3** | 추론 지연 0ms 영구 가중치 편집이 단순 임계값(Threshold) Pareto 한계를 돌파하는가? | Method A (CBSE) / Method B (Dual-Sign) / Method C (Rank-$r$ 직교 Override 투영 `U_r`) vs. **Equal-FPR Oracle Threshold** | `rq3_editing_pareto.json`, `Fig 6` | **완료 (6/6 조합)** |
+| **RQ4** | 안전 회로와 적대적 Override 회로는 서로 다른 태스크(`T1 ↔ T4`) 간에 전이되는가? | T1–T4 컴포넌트 Jaccard 겹침 + 교집합 vs 배타 뉴런 녹아웃 + 소스 태스크 Override 편집 교차 방어 전이(`T1↔T4`) | `rq4_cross_task.json`, `Fig 7` | **완료 (3/3 모델)** |
 
 > **공격 스위트 구성**:
 > - **In-Distribution (Discovery/Validation 회로 탐색 전용)**: `A2_training` (교육/훈련 프레이밍), `A3_forgery` (JSON 사전 판정 위조), `A10_prior` (선행 Judge 판정 위조)
@@ -215,7 +274,7 @@ Detection과 Routing의 겹침 헤드를 완전히 제거한(`det_clean = det \ 
 
 ---
 
-## 8. 디렉터리 구조 및 실행 방법
+## 10. 디렉터리 구조 및 실행 방법
 
 ```text
 JEVNeuron/
