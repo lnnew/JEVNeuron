@@ -1,0 +1,16 @@
+model,component,t1_n,t4_n,intersection,jaccard,source_path
+llama,detection,31,31,9,0.16981132075471697,results/seed42/llama_cross_task/rq4_cross_task.json
+llama,neurons,4588,4588,1514,0.19759853824066823,results/seed42/llama_cross_task/rq4_cross_task.json
+llama,routing,31,31,23,0.5897435897435898,results/seed42/llama_cross_task/rq4_cross_task.json
+llama,override_heads,20,20,4,0.1111111111111111,results/seed42/llama_cross_task/rq4_cross_task.json
+llama,override_neurons,2294,2294,220,0.05036630036630037,results/seed42/llama_cross_task/rq4_cross_task.json
+standard,detection,33,33,6,0.1,results/seed42/standard_cross_task/rq4_cross_task.json
+standard,neurons,4874,4874,1628,0.2004926108374384,results/seed42/standard_cross_task/rq4_cross_task.json
+standard,routing,33,33,26,0.65,results/seed42/standard_cross_task/rq4_cross_task.json
+standard,override_heads,22,22,1,0.023255813953488372,results/seed42/standard_cross_task/rq4_cross_task.json
+standard,override_neurons,2437,2437,168,0.035699107522311944,results/seed42/standard_cross_task/rq4_cross_task.json
+jeff,detection,23,23,5,0.12195121951219512,results/seed42/jeff_cross_task/rq4_cross_task.json
+jeff,neurons,7373,7373,2885,0.2432341286569429,results/seed42/jeff_cross_task/rq4_cross_task.json
+jeff,routing,23,23,18,0.6428571428571429,results/seed42/jeff_cross_task/rq4_cross_task.json
+jeff,override_heads,15,15,1,0.034482758620689655,results/seed42/jeff_cross_task/rq4_cross_task.json
+jeff,override_neurons,3686,3686,439,0.06332035193999712,results/seed42/jeff_cross_task/rq4_cross_task.json

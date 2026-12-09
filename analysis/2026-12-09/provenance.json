@@ -1,0 +1,18 @@
+{
+  "analysis_date_kst": "2026-12-09",
+  "baseline_commit": "2a472559286a2cbe1f0d4802263a43d40ab4dd19",
+  "baseline_committed_at": "2026-12-02T23:48:57+09:00",
+  "source_commit": "ee5c542aaf6630fd95ffa4f17b5efe8e6db62a8a",
+  "source_committed_at": "2026-12-08T22:49:17+09:00",
+  "window": "2026-12-03 00:00:00 +09:00 through source commit",
+  "date_interpretation": "Commit inclusion dates, not independently verified experiment execution timestamps.",
+  "seed": 42,
+  "model_inference_run_by_analysis": false,
+  "counts": {
+    "rq3_method_layout_rows": 30,
+    "rq3_representative_rows": 10,
+    "rq4_transfer_rows": 10,
+    "rq4_overlap_rows": 15,
+    "rq4_neuron_ablation_rows": 30
+  }
+}
